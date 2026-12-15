@@ -28,8 +28,9 @@ describe('Milestone 1: App Shell and Brochure Review', () => {
   it('renders teacher workspace with demo mode indicator and unclear field flags', async () => {
     renderApp();
 
-    expect(await screen.findByText(/Demo Mode \(Simulated Data\)/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Demo Mode/i)).toBeInTheDocument();
     expect(screen.getByText(/Prof\. Meera Nair \(Demo\)/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Review brochure/i })).toBeInTheDocument();
 
     expect(await screen.findByDisplayValue('CodeSprint Debugging')).toBeInTheDocument();
     expect(screen.getByDisplayValue('DataPulse Analytics Jam')).toBeInTheDocument();

@@ -26,8 +26,8 @@ describe('Milestone 5: End-to-End Workflow & API Contract Verification', () => {
     );
 
     // 1. Create a new fest and load sample brochure
-    await screen.findByRole('button', { name: /\+ New Fest/i });
-    await user.click(screen.getByRole('button', { name: /\+ New Fest/i }));
+    await screen.findByRole('button', { name: /\+ New fest/i });
+    await user.click(screen.getByRole('button', { name: /\+ New fest/i }));
     await user.type(screen.getByLabelText(/Fest Name/i), 'AuraTech 2026');
     await user.type(screen.getByLabelText(/Host College/i), 'Aura Science College');
     await user.type(screen.getByLabelText(/Venue \/ City/i), 'Bengaluru');
@@ -42,7 +42,7 @@ describe('Milestone 5: End-to-End Workflow & API Contract Verification', () => {
     await screen.findByText(/Confirmed event list saved/i);
 
     // 2. Publish student link
-    await user.click(screen.getByRole('button', { name: /2\. Publish Student Link/i }));
+    await user.click(screen.getByRole('button', { name: /Share link/i }));
     await user.click(screen.getByRole('button', { name: /Publish Interest Form/i }));
     await screen.findByText(/Student interest form published with code/i);
 
@@ -86,8 +86,8 @@ describe('Milestone 5: End-to-End Workflow & API Contract Verification', () => {
       </ApiClientProvider>,
     );
 
-    await screen.findByRole('button', { name: /3\. Teacher Roster/i });
-    await user.click(screen.getByRole('button', { name: /3\. Teacher Roster/i }));
+    await screen.findByRole('button', { name: /Students \(1\)/i });
+    await user.click(screen.getByRole('button', { name: /Students \(1\)/i }));
 
     const codeSprintSection = screen.getByRole('region', { name: /Roster for CodeSprint Debugging/i });
     await user.click(
@@ -99,7 +99,7 @@ describe('Milestone 5: End-to-End Workflow & API Contract Verification', () => {
     await user.click(screen.getByRole('button', { name: /Finalize Roster/i }));
     await screen.findByText(/Roster finalized and locked/i);
 
-    await user.click(screen.getByRole('button', { name: /4\. Letter & WhatsApp/i }));
+    await user.click(screen.getByRole('button', { name: /Letter & WA/i }));
     const letter = await screen.findByTestId('permission-letter-preview');
     expect(within(letter).getByText('Vikram Das (Demo)')).toBeInTheDocument();
     expect(within(letter).queryByText(/9000088881/)).not.toBeInTheDocument();

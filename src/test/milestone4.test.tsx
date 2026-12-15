@@ -33,8 +33,8 @@ describe('Milestone 4: Permission Letter and WhatsApp', () => {
 
     renderAt('/', client, true);
 
-    await screen.findByRole('button', { name: /4\. Letter & WhatsApp/i });
-    await user.click(screen.getByRole('button', { name: /4\. Letter & WhatsApp/i }));
+    await screen.findByRole('button', { name: /Letter & WA/i });
+    await user.click(screen.getByRole('button', { name: /Letter & WA/i }));
 
     const letter = await screen.findByTestId('permission-letter-preview');
     expect(within(letter).getByText('Aarav Menon (Demo)')).toBeInTheDocument();
@@ -100,8 +100,8 @@ describe('Milestone 4: Permission Letter and WhatsApp', () => {
 
     renderAt('/', client, false);
 
-    await screen.findByRole('button', { name: /4\. Letter & WhatsApp/i });
-    await user.click(screen.getByRole('button', { name: /4\. Letter & WhatsApp/i }));
+    await screen.findByRole('button', { name: /Letter & WA/i });
+    await user.click(screen.getByRole('button', { name: /Letter & WA/i }));
 
     const inviteInput = await screen.findByLabelText(/Private WhatsApp Group Invite Link/i);
     await user.type(inviteInput, 'https://chat.whatsapp.com/AbCdEf12345');

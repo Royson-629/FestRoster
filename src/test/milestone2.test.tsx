@@ -120,8 +120,8 @@ describe('Milestone 2: Public Student Interest Form', () => {
     const client = new MockFestApiClient();
     renderAt('/', client);
 
-    await screen.findByRole('button', { name: /2\. Publish Student Link/i });
-    await user.click(screen.getByRole('button', { name: /2\. Publish Student Link/i }));
+    await screen.findByRole('button', { name: /Share link/i });
+    await user.click(screen.getByRole('button', { name: /Share link/i }));
     await user.click(screen.getByRole('button', { name: /Close Submissions Now/i }));
 
     await waitFor(() => {

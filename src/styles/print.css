@@ -1,3 +1,8 @@
+@page {
+  size: A4 portrait;
+  margin: 16mm;
+}
+
 @media print {
   body {
     background: #ffffff !important;
@@ -6,7 +11,9 @@
 
   .no-print,
   .topbar,
-  .tabs,
+  .stage-overview,
+  .stepper,
+  .segmented,
   .alert,
   .print-controls {
     display: none !important;
@@ -23,5 +30,13 @@
     box-shadow: none !important;
     padding: 0 !important;
     max-width: 100% !important;
+  }
+
+  .roster-desktop-table {
+    display: table !important;
+  }
+
+  .roster-mobile-list {
+    display: none !important;
   }
 }

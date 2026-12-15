@@ -16,18 +16,17 @@ export function TeacherTopBar({ teacher, useMocks }: TeacherTopBarProps) {
           </span>
           <span>
             <span className="brand-title">FestRoster</span>
-            <span className="brand-subtitle">Visiting College Fest Coordinator</span>
+            <span className="brand-subtitle">Team Coordinator</span>
           </span>
         </Link>
 
         <div className="topbar-meta">
           <span className={useMocks ? 'badge badge-warning' : 'badge badge-info'}>
-            {useMocks ? 'Demo Mode (Simulated Data)' : 'API Mode (Spring Boot)'}
+            {useMocks ? '• Demo Mode' : '• Live API'}
           </span>
           {teacher && (
             <span className="badge badge-neutral" title={teacher.email}>
               {teacher.name}
-              {teacher.isMockSession ? ' • Mock Session' : ''}
             </span>
           )}
         </div>

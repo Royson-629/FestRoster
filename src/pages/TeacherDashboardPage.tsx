@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BrochureUploadPanel } from '../components/BrochureUploadPanel';
 import { EventReviewEditor } from '../components/EventReviewEditor';
 import { PermissionLetterPanel } from '../components/PermissionLetterPanel';
 import { PublishSharePanel } from '../components/PublishSharePanel';
+import { StageOverviewHeader, type WorkspaceTab } from '../components/StageOverviewHeader';
 import { TeacherRosterPanel } from '../components/TeacherRosterPanel';
 import { TeacherTopBar } from '../components/TeacherTopBar';
 import { WhatsAppInvitePanel } from '../components/WhatsAppInvitePanel';
 import { useApiClient, useAppEnv } from '../context/ApiClientContext';
 import {
   ApiClientError,
+  type CreateFestRequest,
   type ExtractionJob,
   type FestDetail,
   type FestEvent,
@@ -19,8 +21,6 @@ import {
   type TeacherApplication,
   type TeacherSession,
 } from '../types/api';
-
-type WorkspaceTab = 'brochure' | 'publish' | 'roster' | 'communications';
 
 export function TeacherDashboardPage() {
   const client = useApiClient();
@@ -56,13 +56,6 @@ export function TeacherDashboardPage() {
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [commsMsg, setCommsMsg] = useState<string | null>(null);
   const [commsError, setCommsError] = useState<string | null>(null);
-
-  const [showCreateForm, setShowCreateForm] = useState(false);
-  const [newFestName, setNewFestName] = useState('');
-  const [newHostCollege, setNewHostCollege] = useState('');
-  const [newVenue, setNewVenue] = useState('');
-  const [newStartDate, setNewStartDate] = useState('2026-12-28');
-  const [newEndDate, setNewEndDate] = useState('2026-12-29');
 
   const loadFestWorkspace = useCallback(
     async (festId: string) => {
@@ -130,25 +123,14 @@ export function TeacherDashboardPage() {
     await loadFestWorkspace(festId);
   };
 
-  const handleCreateFest = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!newFestName.trim() || !newHostCollege.trim()) return;
+  const handleCreateFest = async (request: CreateFestRequest) => {
     try {
-      const created = await client.createFest({
-        name: newFestName,
-        hostCollege: newHostCollege,
-        venue: newVenue,
-        startDate: newStartDate,
-        endDate: newEndDate,
-      });
+      const created = await client.createFest(request);
       const updatedList = await client.listFests();
       setFests(updatedList);
       setSelectedFestId(created.id);
       await loadFestWorkspace(created.id);
-      setShowCreateForm(false);
-      setNewFestName('');
-      setNewHostCollege('');
-      setNewVenue('');
+      setActiveTab('brochure');
     } catch (err) {
       setLoadError(err instanceof ApiClientError ? err.message : 'Failed to create fest.');
     }
@@ -384,163 +366,21 @@ export function TeacherDashboardPage() {
           <div className="card">Loading teacher workspace...</div>
         ) : (
           <div className="stack">
-            <section className="card no-print">
-              <div className="row" style={{ justifyContent: 'space-between' }}>
-                <div className="row" style={{ flex: 1 }}>
-                  <label htmlFor="fest-selector" className="field-label" style={{ margin: 0 }}>
-                    Active Fest:
-                  </label>
-                  <select
-                    id="fest-selector"
-                    className="select"
-                    style={{ maxWidth: '380px' }}
-                    value={selectedFestId}
-                    onChange={(e) => void handleSelectFest(e.target.value)}
-                  >
-                    {fests.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        {f.name} ({f.status})
-                      </option>
-                    ))}
-                  </select>
-
-                  {activeFest && (
-                    <span
-                      className={
-                        activeFest.status === 'PUBLISHED'
-                          ? 'badge badge-success'
-                          : activeFest.status === 'CLOSED'
-                            ? 'badge badge-danger'
-                            : 'badge badge-neutral'
-                      }
-                    >
-                      Form: {activeFest.status}
-                    </span>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => setShowCreateForm((prev) => !prev)}
-                >
-                  {showCreateForm ? 'Cancel' : '+ New Fest'}
-                </button>
-              </div>
-
-              {showCreateForm && (
-                <form
-                  onSubmit={handleCreateFest}
-                  className="preview-box"
-                  style={{ marginTop: '1rem' }}
-                >
-                  <div className="grid-2">
-                    <div className="field">
-                      <label htmlFor="new-fest-name" className="field-label">
-                        Fest Name
-                      </label>
-                      <input
-                        id="new-fest-name"
-                        required
-                        className="input"
-                        value={newFestName}
-                        onChange={(e) => setNewFestName(e.target.value)}
-                        placeholder="e.g., Zenith IT Fest 2026"
-                      />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="new-host-college" className="field-label">
-                        Host College
-                      </label>
-                      <input
-                        id="new-host-college"
-                        required
-                        className="input"
-                        value={newHostCollege}
-                        onChange={(e) => setNewHostCollege(e.target.value)}
-                        placeholder="e.g., National Institute of Science"
-                      />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="new-venue" className="field-label">
-                        Venue / City
-                      </label>
-                      <input
-                        id="new-venue"
-                        className="input"
-                        value={newVenue}
-                        onChange={(e) => setNewVenue(e.target.value)}
-                        placeholder="e.g., Main Campus, Kochi"
-                      />
-                    </div>
-                    <div className="grid-2">
-                      <div className="field">
-                        <label htmlFor="new-start-date" className="field-label">
-                          Start Date
-                        </label>
-                        <input
-                          id="new-start-date"
-                          type="date"
-                          required
-                          className="input"
-                          value={newStartDate}
-                          onChange={(e) => setNewStartDate(e.target.value)}
-                        />
-                      </div>
-                      <div className="field">
-                        <label htmlFor="new-end-date" className="field-label">
-                          End Date
-                        </label>
-                        <input
-                          id="new-end-date"
-                          type="date"
-                          required
-                          className="input"
-                          value={newEndDate}
-                          onChange={(e) => setNewEndDate(e.target.value)}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <button type="submit" className="btn btn-primary">
-                    Create Fest Draft
-                  </button>
-                </form>
-              )}
-            </section>
+            {activeFest && (
+              <StageOverviewHeader
+                fests={fests}
+                selectedFestId={selectedFestId}
+                activeFest={activeFest}
+                roster={roster}
+                activeTab={activeTab}
+                onSelectFest={(id) => void handleSelectFest(id)}
+                onCreateFest={handleCreateFest}
+                onSelectTab={setActiveTab}
+              />
+            )}
 
             {activeFest && (
               <>
-                <nav className="tabs no-print" aria-label="Fest workflow steps">
-                  <button
-                    type="button"
-                    className={`tab-btn ${activeTab === 'brochure' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('brochure')}
-                  >
-                    1. Brochure &amp; Event Review
-                  </button>
-                  <button
-                    type="button"
-                    className={`tab-btn ${activeTab === 'publish' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('publish')}
-                  >
-                    2. Publish Student Link
-                  </button>
-                  <button
-                    type="button"
-                    className={`tab-btn ${activeTab === 'roster' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('roster')}
-                  >
-                    3. Teacher Roster ({activeFest.applicationCount} apps)
-                  </button>
-                  <button
-                    type="button"
-                    className={`tab-btn ${activeTab === 'communications' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('communications')}
-                  >
-                    4. Letter &amp; WhatsApp
-                  </button>
-                </nav>
 
                 {activeTab === 'brochure' && (
                   <div className="split-workspace">

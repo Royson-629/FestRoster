@@ -21,8 +21,8 @@ describe('Milestone 3: Private Teacher Dashboard and Final Roster', () => {
     const user = userEvent.setup();
     renderAt('/');
 
-    await screen.findByRole('button', { name: /3\. Teacher Roster/i });
-    await user.click(screen.getByRole('button', { name: /3\. Teacher Roster/i }));
+    await screen.findByRole('button', { name: /Students \(5\)/i });
+    await user.click(screen.getByRole('button', { name: /Students \(5\)/i }));
 
     // CodeSprint has 2/2 selected in demo seed, PixelCraft has 1/2
     expect(screen.getByTestId('count-evt-coding-sprint')).toHaveTextContent('Selected: 2 / 2');
@@ -64,8 +64,8 @@ describe('Milestone 3: Private Teacher Dashboard and Final Roster', () => {
     const client = new MockFestApiClient();
     renderAt('/', client);
 
-    await screen.findByRole('button', { name: /3\. Teacher Roster/i });
-    await user.click(screen.getByRole('button', { name: /3\. Teacher Roster/i }));
+    await screen.findByRole('button', { name: /Students \(5\)/i });
+    await user.click(screen.getByRole('button', { name: /Students \(5\)/i }));
 
     // PixelCraft (10:30-12:30) clashes with CodeSprint (9:30-11:30). Aarav is already in CodeSprint.
     const uiSection = screen.getByRole('region', { name: /Roster for PixelCraft UI\/UX Challenge/i });
