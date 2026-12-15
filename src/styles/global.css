@@ -210,6 +210,8 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .fest-bar {
@@ -218,11 +220,13 @@ textarea {
   justify-content: space-between;
   gap: 0.65rem;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .fest-select-wrap {
-  flex: 1 1 240px;
+  flex: 1 1 200px;
   min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -238,11 +242,12 @@ textarea {
   justify-content: space-between;
   gap: 0.85rem;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .next-action-copy {
   min-width: 0;
-  flex: 1 1 220px;
+  flex: 1 1 180px;
 }
 
 .next-action-eyebrow {
@@ -546,6 +551,7 @@ textarea {
 .select,
 .textarea {
   width: 100%;
+  max-width: 100%;
   min-width: 0;
   min-height: var(--tap-min);
   padding: 0.55rem 0.75rem;
@@ -554,6 +560,11 @@ textarea {
   background: var(--bg-surface);
   color: var(--text-primary);
   transition: border-color var(--ease-calm);
+}
+
+.select {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .textarea {
@@ -581,10 +592,12 @@ textarea {
 .check-row {
   display: flex;
   align-items: flex-start;
-  gap: 0.6rem;
+  flex-wrap: wrap;
+  gap: 0.55rem;
   min-height: var(--tap-min);
   padding: 0.45rem 0;
   cursor: pointer;
+  min-width: 0;
 }
 
 .check-row input[type='checkbox'],

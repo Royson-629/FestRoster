@@ -131,4 +131,32 @@ describe('Milestone 2: Public Student Interest Form', () => {
     const publicDetail = await client.getPublicFest('TECHSPARK26');
     expect(publicDetail.applicationStatus).toBe('CLOSED');
   });
+
+  it('places event choices first and preserves typed inputs when toggling events or fixing validation errors', async () => {
+    const user = userEvent.setup();
+    renderAt('/apply/TECHSPARK26');
+
+    const chooseEventsHeading = await screen.findByRole('heading', { name: /1\. Choose events/i });
+    const detailsHeading = screen.getByRole('heading', { name: /2\. Your details/i });
+    expect(
+      chooseEventsHeading.compareDocumentPosition(detailsHeading) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    await user.click(screen.getByLabelText(/CodeSprint Debugging/i));
+    const noteField = screen.getByLabelText(/Why do you want to join CodeSprint Debugging/i);
+    await user.type(noteField, 'Built three CLI tools in Python');
+
+    // Submit with missing personal details -> error shown, typed event note preserved
+    await user.click(screen.getByRole('button', { name: /Submit Student Interest/i }));
+    expect(await screen.findByText(/Please enter your full name/i)).toBeInTheDocument();
+
+    // Uncheck and re-check event -> note still preserved
+    const checkbox = screen.getByRole('checkbox', { name: /CodeSprint Debugging/i });
+    await user.click(checkbox);
+    await user.click(checkbox);
+    expect(
+      screen.getByLabelText(/Why do you want to join CodeSprint Debugging/i),
+    ).toHaveValue('Built three CLI tools in Python');
+  });
 });

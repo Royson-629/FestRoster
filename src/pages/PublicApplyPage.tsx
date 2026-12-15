@@ -51,16 +51,18 @@ export function PublicApplyPage() {
         if (cancelled) return;
         setFest(detail);
 
-        const initialSelections: Record<string, EventSelectionState> = {};
-        for (const ev of detail.events) {
-          initialSelections[ev.id] = {
-            selected: false,
-            experienceLevel: 'NEW',
-            pastCompetitionsAndOutcomes: '',
-            motivation: '',
-          };
-        }
-        setEventSelections(initialSelections);
+        setEventSelections((prev) => {
+          const next: Record<string, EventSelectionState> = {};
+          for (const ev of detail.events) {
+            next[ev.id] = prev[ev.id] ?? {
+              selected: false,
+              experienceLevel: 'NEW',
+              pastCompetitionsAndOutcomes: '',
+              motivation: '',
+            };
+          }
+          return next;
+        });
       } catch (err) {
         if (cancelled) return;
         setLoadError(
@@ -78,7 +80,18 @@ export function PublicApplyPage() {
     };
   }, [client, publicCode]);
 
+  const clearFieldError = (key: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const copy = { ...prev };
+      delete copy[key];
+      return copy;
+    });
+  };
+
   const toggleEvent = (eventId: string) => {
+    clearFieldError('eventInterests');
+    clearFieldError(`event_${eventId}`);
     setEventSelections((prev) => {
       const current = prev[eventId] ?? {
         selected: false,
@@ -97,6 +110,7 @@ export function PublicApplyPage() {
     eventId: string,
     updater: (prev: EventSelectionState) => EventSelectionState,
   ) => {
+    clearFieldError(`event_${eventId}`);
     setEventSelections((prev) => ({
       ...prev,
       [eventId]: updater(
@@ -115,18 +129,6 @@ export function PublicApplyPage() {
     if (!fest) return;
 
     const errors: Record<string, string> = {};
-    if (!fullName.trim()) errors.fullName = 'Please enter your full name.';
-    if (!classAndSection.trim()) {
-      errors.classAndSection = 'Enter your class and section (e.g. III BCA A).';
-    }
-    if (!registerNumber.trim()) errors.registerNumber = 'Enter your register number.';
-    if (!isValidPhoneNumber(phoneCountryCode, phoneNumber)) {
-      errors.phoneNumber = 'Enter a valid phone number with country code.';
-    }
-    if (!isValidEmail(email)) {
-      errors.email = 'Enter a valid email address.';
-    }
-
     const chosenEvents = fest.events.filter((ev) => eventSelections[ev.id]?.selected);
     if (chosenEvents.length === 0) {
       errors.eventInterests = 'Select at least one event you are interested in.';
@@ -141,6 +143,18 @@ export function PublicApplyPage() {
       if (sel.experienceLevel === 'NEW' && !sel.motivation.trim()) {
         errors[`event_${ev.id}`] = `Please tell your coordinator why you want to join ${ev.name}.`;
       }
+    }
+
+    if (!fullName.trim()) errors.fullName = 'Please enter your full name.';
+    if (!classAndSection.trim()) {
+      errors.classAndSection = 'Enter your class and section (e.g. III BCA A).';
+    }
+    if (!registerNumber.trim()) errors.registerNumber = 'Enter your register number.';
+    if (!isValidPhoneNumber(phoneCountryCode, phoneNumber)) {
+      errors.phoneNumber = 'Enter a valid phone number with country code.';
+    }
+    if (!isValidEmail(email)) {
+      errors.email = 'Enter a valid email address.';
     }
 
     if (Object.keys(errors).length > 0) {
@@ -198,7 +212,7 @@ export function PublicApplyPage() {
       <main className="public-shell">
         <div className="public-container card">
           <h1 className="card-title">Form Unavailable</h1>
-          <div className="alert alert-danger" style={{ marginTop: '0.75rem' }}>
+          <div className="alert alert-danger" style={{ marginTop: '0.75rem', marginBottom: 0 }}>
             {loadError ?? 'This fest link could not be found.'}
           </div>
         </div>
@@ -211,54 +225,57 @@ export function PublicApplyPage() {
     fest.applicationStatus === 'DEADLINE_PASSED' ||
     fest.applicationStatus === 'NOT_PUBLISHED';
 
+  const selectedCount = fest.events.filter((ev) => eventSelections[ev.id]?.selected).length;
+
   return (
     <main className="public-shell">
       <div className="public-container stack">
         <header className="card">
           <div className="row" style={{ justifyContent: 'space-between' }}>
-            <span className="badge badge-info">FestRoster Student Interest Form</span>
+            <span className="badge badge-info">FestRoster Interest Form</span>
             <span
               className={
                 fest.applicationStatus === 'OPEN' ? 'badge badge-success' : 'badge badge-danger'
               }
             >
               {fest.applicationStatus === 'OPEN'
-                ? 'Open for Interest'
+                ? '✓ Open'
                 : fest.applicationStatus === 'DEADLINE_PASSED'
-                  ? 'Deadline Passed'
-                  : 'Submissions Closed'}
+                  ? '! Deadline Passed'
+                  : '! Closed'}
             </span>
           </div>
 
-          <h1 style={{ margin: '0.65rem 0 0.25rem', fontSize: '1.45rem' }}>{fest.festName}</h1>
-          <p className="card-subtitle" style={{ margin: 0 }}>
-            Host: {fest.hostCollege} • {fest.venue}
+          <h1 className="card-title" style={{ marginTop: '0.65rem', fontSize: '1.35rem' }}>
+            {fest.festName}
+          </h1>
+          <p className="card-subtitle" style={{ marginTop: '0.2rem' }}>
+            {fest.hostCollege} • {fest.venue}
           </p>
-          <p className="field-hint" style={{ marginTop: '0.4rem' }}>
-            Fest dates: {fest.startDate} to {fest.endDate} • Apply before:{' '}
+          <p className="field-hint" style={{ margin: '0.35rem 0 0' }}>
+            Fest: {fest.startDate} to {fest.endDate} • Apply before{' '}
             <strong>{formatIsoDateTime(fest.applicationDeadline)}</strong>
           </p>
 
-          <div className="alert alert-info" style={{ marginTop: '0.9rem', marginBottom: 0 }}>
-            <strong>Important:</strong> Submitting this form records your interest only —{' '}
-            <strong>submitting interest is not a selection</strong>. Your faculty coordinator will
-            review applications and announce the selected team roster.
+          <div className="alert alert-info" style={{ marginTop: '0.85rem', marginBottom: 0 }}>
+            <strong>Note:</strong> Submitting interest is not a selection — your coordinator
+            selects the final team after reviewing all applications.
           </div>
         </header>
 
         {receipt ? (
           <section className="card" aria-live="polite">
-            <span className="badge badge-success">Interest Submitted</span>
+            <span className="badge badge-success">✓ Interest Submitted</span>
             <h2 className="card-title" style={{ marginTop: '0.65rem' }}>
               Thank you, {receipt.applicantName}
             </h2>
             <p className="card-subtitle">{receipt.notice}</p>
-            <div className="preview-box" style={{ marginTop: '1rem' }}>
+            <div className="preview-box" style={{ marginTop: '0.9rem' }}>
               <div>
-                <strong>Application Reference:</strong> {receipt.applicationId}
+                <strong>Reference:</strong> {receipt.applicationId}
               </div>
               <div style={{ marginTop: '0.35rem' }}>
-                <strong>Events Selected:</strong> {receipt.selectedEventNames.join(', ')}
+                <strong>Events chosen:</strong> {receipt.selectedEventNames.join(', ')}
               </div>
               <div className="field-hint" style={{ marginTop: '0.35rem' }}>
                 Submitted at {formatIsoDateTime(receipt.submittedAt)}
@@ -282,114 +299,17 @@ export function PublicApplyPage() {
               </div>
             )}
 
+            {/* Step 1: Event choices first */}
             <section className="card">
-              <h2 className="card-title" style={{ marginBottom: '0.75rem' }}>
-                1. Student Details
-              </h2>
-
-              <div className="field">
-                <label htmlFor="student-full-name" className="field-label">
-                  Full Name
-                </label>
-                <input
-                  id="student-full-name"
-                  className={`input ${fieldErrors.fullName ? 'input-error' : ''}`}
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Enter your full name"
-                />
-                {fieldErrors.fullName && <span className="field-error">{fieldErrors.fullName}</span>}
-              </div>
-
-              <div className="grid-2">
-                <div className="field">
-                  <label htmlFor="student-class-section" className="field-label">
-                    Class &amp; Section
-                  </label>
-                  <input
-                    id="student-class-section"
-                    className={`input ${fieldErrors.classAndSection ? 'input-error' : ''}`}
-                    value={classAndSection}
-                    onChange={(e) => setClassAndSection(e.target.value)}
-                    placeholder="e.g. III BCA A"
-                  />
-                  {fieldErrors.classAndSection && (
-                    <span className="field-error">{fieldErrors.classAndSection}</span>
-                  )}
+              <div className="card-header" style={{ marginBottom: '0.65rem' }}>
+                <div>
+                  <h2 className="card-title">1. Choose events</h2>
+                  <p className="card-subtitle">
+                    Pick one or more events; experience is self-reported and beginners are welcome.
+                  </p>
                 </div>
-
-                <div className="field">
-                  <label htmlFor="student-register-number" className="field-label">
-                    Register Number
-                  </label>
-                  <input
-                    id="student-register-number"
-                    type="text"
-                    className={`input ${fieldErrors.registerNumber ? 'input-error' : ''}`}
-                    value={registerNumber}
-                    onChange={(e) => setRegisterNumber(e.target.value)}
-                    placeholder="e.g. 24BCA0104"
-                  />
-                  {fieldErrors.registerNumber && (
-                    <span className="field-error">{fieldErrors.registerNumber}</span>
-                  )}
-                </div>
+                <span className="badge badge-info">{selectedCount} chosen</span>
               </div>
-
-              <div className="field">
-                <label htmlFor="student-phone" className="field-label">
-                  Phone Number (with Country Code)
-                </label>
-                <div className="phone-group">
-                  <select
-                    aria-label="Country code"
-                    className="select"
-                    value={phoneCountryCode}
-                    onChange={(e) => setPhoneCountryCode(e.target.value)}
-                  >
-                    {COUNTRY_CODES.map((code) => (
-                      <option key={code} value={code}>
-                        {code}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    id="student-phone"
-                    type="tel"
-                    inputMode="tel"
-                    className={`input ${fieldErrors.phoneNumber ? 'input-error' : ''}`}
-                    value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
-                    placeholder="e.g. 9876543210"
-                  />
-                </div>
-                {fieldErrors.phoneNumber && (
-                  <span className="field-error">{fieldErrors.phoneNumber}</span>
-                )}
-              </div>
-
-              <div className="field" style={{ marginBottom: 0 }}>
-                <label htmlFor="student-email" className="field-label">
-                  College or Personal Email
-                </label>
-                <input
-                  id="student-email"
-                  type="email"
-                  className={`input ${fieldErrors.email ? 'input-error' : ''}`}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="student@college.edu"
-                />
-                {fieldErrors.email && <span className="field-error">{fieldErrors.email}</span>}
-              </div>
-            </section>
-
-            <section className="card">
-              <h2 className="card-title">2. Choose Events &amp; Share Experience</h2>
-              <p className="card-subtitle" style={{ marginBottom: '0.85rem' }}>
-                You can select multiple events. Both experienced students and beginners are welcome
-                to apply. Experience is <strong>self-reported</strong>.
-              </p>
 
               {fieldErrors.eventInterests && (
                 <div className="alert alert-danger" role="alert">
@@ -412,62 +332,79 @@ export function PublicApplyPage() {
                       key={ev.id}
                       className="preview-box"
                       style={{
-                        borderColor: sel.selected ? 'var(--brand-primary)' : 'var(--border-light)',
+                        borderColor: sel.selected ? 'var(--accent)' : 'var(--border-light)',
                         background: sel.selected ? '#ffffff' : 'var(--bg-subtle)',
                       }}
                     >
                       <label
-                        className="row"
-                        style={{ justifyContent: 'space-between', cursor: 'pointer' }}
+                        className="check-row"
+                        style={{ justifyContent: 'space-between', alignItems: 'center', padding: 0 }}
                       >
-                        <span className="row">
+                        <span
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.55rem',
+                            flex: '1 1 170px',
+                            minWidth: 0,
+                          }}
+                        >
                           <input
                             type="checkbox"
                             checked={sel.selected}
                             onChange={() => toggleEvent(ev.id)}
                           />
-                          <strong style={{ fontSize: '1rem' }}>{ev.name}</strong>
+                          <strong style={{ fontSize: '1rem', overflowWrap: 'anywhere' }}>
+                            {ev.name}
+                          </strong>
                         </span>
                         <span className="badge badge-neutral">
                           {ev.format === 'TEAM' ? 'Team' : 'Individual'}
                           {ev.participantLimit !== null
-                            ? ` • College cap: ${ev.participantLimit}`
-                            : ' • Cap TBA'}
+                            ? ` • Limit ${ev.participantLimit}`
+                            : ' • Limit TBA'}
                         </span>
                       </label>
 
                       <div className="field-hint" style={{ marginTop: '0.45rem' }}>
-                        <strong>Timing:</strong>{' '}
                         {ev.timingUnclear
                           ? 'Timing to be confirmed'
                           : formatEventTimeRange(ev.startTime, ev.endTime)}{' '}
-                        • <strong>Venue:</strong> {ev.venue || 'TBA'}
+                        • {ev.venue || 'TBA'}
                       </div>
-                      {ev.eligibility && (
-                        <div className="field-hint" style={{ marginTop: '0.2rem' }}>
-                          <strong>Eligibility:</strong> {ev.eligibility}
-                        </div>
-                      )}
-                      {ev.rules && (
-                        <div className="excerpt-box" style={{ marginTop: '0.5rem' }}>
-                          <strong>Rules:</strong> {ev.rules}
-                        </div>
+
+                      {(ev.rules || ev.eligibility) && (
+                        <details className="details-box" style={{ marginTop: '0.55rem' }}>
+                          <summary className="details-summary">Rules &amp; eligibility</summary>
+                          <div className="details-body">
+                            {ev.eligibility && (
+                              <div>
+                                <strong>Eligibility:</strong> {ev.eligibility}
+                              </div>
+                            )}
+                            {ev.rules && (
+                              <div style={{ marginTop: '0.25rem' }}>
+                                <strong>Rules:</strong> {ev.rules}
+                              </div>
+                            )}
+                          </div>
+                        </details>
                       )}
 
                       {sel.selected && (
                         <div
                           style={{
-                            marginTop: '0.85rem',
-                            paddingTop: '0.85rem',
+                            marginTop: '0.8rem',
+                            paddingTop: '0.75rem',
                             borderTop: '1px solid var(--border-light)',
                           }}
                         >
-                          <div className="field">
+                          <div className="field" style={{ marginBottom: '0.55rem' }}>
                             <span className="field-label">
-                              Self-Reported Experience for {ev.name}
+                              Self-reported experience ({ev.name})
                             </span>
-                            <div className="row">
-                              <label className="row" style={{ gap: '0.35rem' }}>
+                            <div className="row" style={{ gap: '1rem' }}>
+                              <label className="check-row" style={{ padding: 0 }}>
                                 <input
                                   type="radio"
                                   name={`exp-${ev.id}`}
@@ -481,7 +418,7 @@ export function PublicApplyPage() {
                                 />
                                 New / Beginner
                               </label>
-                              <label className="row" style={{ gap: '0.35rem' }}>
+                              <label className="check-row" style={{ padding: 0 }}>
                                 <input
                                   type="radio"
                                   name={`exp-${ev.id}`}
@@ -534,7 +471,7 @@ export function PublicApplyPage() {
                                     motivation: e.target.value,
                                   }))
                                 }
-                                placeholder="Share your interest, skills you are building, or why you want to try this event..."
+                                placeholder="Share your interest or skills you want to build..."
                               />
                             </div>
                           )}
@@ -548,38 +485,153 @@ export function PublicApplyPage() {
               </div>
             </section>
 
+            {/* Step 2: Student details */}
             <section className="card">
-              <h2 className="card-title" style={{ marginBottom: '0.5rem' }}>
-                3. Privacy &amp; Optional WhatsApp Opt-In
+              <h2 className="card-title" style={{ marginBottom: '0.2rem' }}>
+                2. Your details
               </h2>
               <p className="card-subtitle" style={{ marginBottom: '0.85rem' }}>
-                Privacy Notice: Your contact details and responses are visible only to your faculty
-                coordinator for team selection, official permission letters, and fest coordination.
-                Other students cannot see your response.
+                Used only by your faculty coordinator for selection and the permission letter.
               </p>
 
-              <label className="row" style={{ alignItems: 'flex-start', cursor: 'pointer' }}>
+              <div className="field">
+                <label htmlFor="student-full-name" className="field-label">
+                  Full Name
+                </label>
+                <input
+                  id="student-full-name"
+                  className={`input ${fieldErrors.fullName ? 'input-error' : ''}`}
+                  value={fullName}
+                  onChange={(e) => {
+                    clearFieldError('fullName');
+                    setFullName(e.target.value);
+                  }}
+                  placeholder="Enter your full name"
+                />
+                {fieldErrors.fullName && <span className="field-error">{fieldErrors.fullName}</span>}
+              </div>
+
+              <div className="grid-2">
+                <div className="field">
+                  <label htmlFor="student-class-section" className="field-label">
+                    Class &amp; Section
+                  </label>
+                  <input
+                    id="student-class-section"
+                    className={`input ${fieldErrors.classAndSection ? 'input-error' : ''}`}
+                    value={classAndSection}
+                    onChange={(e) => {
+                      clearFieldError('classAndSection');
+                      setClassAndSection(e.target.value);
+                    }}
+                    placeholder="e.g. III BCA A"
+                  />
+                  {fieldErrors.classAndSection && (
+                    <span className="field-error">{fieldErrors.classAndSection}</span>
+                  )}
+                </div>
+
+                <div className="field">
+                  <label htmlFor="student-register-number" className="field-label">
+                    Register Number
+                  </label>
+                  <input
+                    id="student-register-number"
+                    type="text"
+                    className={`input ${fieldErrors.registerNumber ? 'input-error' : ''}`}
+                    value={registerNumber}
+                    onChange={(e) => {
+                      clearFieldError('registerNumber');
+                      setRegisterNumber(e.target.value);
+                    }}
+                    placeholder="e.g. 24BCA0104"
+                  />
+                  {fieldErrors.registerNumber && (
+                    <span className="field-error">{fieldErrors.registerNumber}</span>
+                  )}
+                </div>
+              </div>
+
+              <div className="field">
+                <label htmlFor="student-phone" className="field-label">
+                  Phone Number (with Country Code)
+                </label>
+                <div className="phone-group">
+                  <select
+                    aria-label="Country code"
+                    className="select"
+                    value={phoneCountryCode}
+                    onChange={(e) => {
+                      clearFieldError('phoneNumber');
+                      setPhoneCountryCode(e.target.value);
+                    }}
+                  >
+                    {COUNTRY_CODES.map((code) => (
+                      <option key={code} value={code}>
+                        {code}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    id="student-phone"
+                    type="tel"
+                    inputMode="tel"
+                    className={`input ${fieldErrors.phoneNumber ? 'input-error' : ''}`}
+                    value={phoneNumber}
+                    onChange={(e) => {
+                      clearFieldError('phoneNumber');
+                      setPhoneNumber(e.target.value);
+                    }}
+                    placeholder="e.g. 9876543210"
+                  />
+                </div>
+                {fieldErrors.phoneNumber && (
+                  <span className="field-error">{fieldErrors.phoneNumber}</span>
+                )}
+              </div>
+
+              <div className="field">
+                <label htmlFor="student-email" className="field-label">
+                  College or Personal Email
+                </label>
+                <input
+                  id="student-email"
+                  type="email"
+                  className={`input ${fieldErrors.email ? 'input-error' : ''}`}
+                  value={email}
+                  onChange={(e) => {
+                    clearFieldError('email');
+                    setEmail(e.target.value);
+                  }}
+                  placeholder="student@college.edu"
+                />
+                {fieldErrors.email && <span className="field-error">{fieldErrors.email}</span>}
+              </div>
+
+              <label className="check-row">
                 <input
                   type="checkbox"
                   checked={whatsappOptIn}
                   onChange={(e) => setWhatsappOptIn(e.target.checked)}
                 />
                 <span>
-                  <strong>Optional WhatsApp Opt-In:</strong> If I am selected for the team, my
-                  faculty coordinator may message me a private WhatsApp group invite link.
+                  <strong>Optional WhatsApp Opt-In:</strong> If selected, my coordinator may message
+                  me a private WhatsApp group invite link.
                 </span>
               </label>
 
-              <div style={{ marginTop: '1.1rem' }}>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  style={{ width: '100%' }}
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? 'Submitting Interest...' : 'Submit Student Interest'}
-                </button>
-              </div>
+              <p className="field-hint" style={{ margin: '0.5rem 0 0.9rem' }}>
+                Privacy: Your contact details are never shared publicly on this form.
+              </p>
+
+              <button
+                type="submit"
+                className="btn btn-primary"
+                style={{ width: '100%' }}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? 'Submitting Interest...' : 'Submit Student Interest'}
+              </button>
             </section>
           </form>
         )}
