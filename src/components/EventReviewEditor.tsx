@@ -125,11 +125,10 @@ export function EventReviewEditor({
       <div className="card-header">
         <div>
           <h2 id="event-review-heading" className="card-title">
-            2. Review &amp; Confirm Extracted Events
+            Review &amp; confirm events
           </h2>
           <p className="card-subtitle">
-            Correct event details, resolve unclear fields flagged from the brochure, or add missing
-            events. Confirmed events populate both the public student form and your teacher roster.
+            Check extracted timings, limits, and rules; confirmed events power both forms.
           </p>
         </div>
         <div className="row">
@@ -138,7 +137,7 @@ export function EventReviewEditor({
           </span>
           {totalUnclearCount > 0 && (
             <span className="badge badge-warning">
-              {totalUnclearCount} Unclear Field{totalUnclearCount === 1 ? '' : 's'}
+              ! {totalUnclearCount} Unclear Field{totalUnclearCount === 1 ? '' : 's'}
             </span>
           )}
         </div>
@@ -161,10 +160,9 @@ export function EventReviewEditor({
       )}
 
       {draftEvents.length === 0 ? (
-        <div className="preview-box" style={{ textAlign: 'center', padding: '2rem 1rem' }}>
+        <div className="preview-box" style={{ textAlign: 'center', padding: '1.5rem 1rem' }}>
           <p style={{ margin: '0 0 0.75rem', color: 'var(--text-secondary)' }}>
-            No events extracted yet. Load the sample brochure, upload a file, or add an event
-            manually.
+            No events yet. Load the sample brochure, upload a file, or add an event manually.
           </p>
           <button type="button" className="btn btn-primary" onClick={handleAddEvent}>
             + Add Event Manually
@@ -188,12 +186,12 @@ export function EventReviewEditor({
                   <div>
                     <div className="row">
                       <strong>
-                        Event {index + 1}: {ev.name || 'Untitled Event'}
+                        {index + 1}. {ev.name || 'Untitled Event'}
                       </strong>
                       {ev.confirmed ? (
-                        <span className="badge badge-success">Confirmed</span>
+                        <span className="badge badge-success">✓ Confirmed</span>
                       ) : (
-                        <span className="badge badge-warning">Needs Review</span>
+                        <span className="badge badge-warning">! Needs Review</span>
                       )}
                       {ev.unclearFields.length > 0 && (
                         <span className="badge badge-warning">
@@ -207,7 +205,7 @@ export function EventReviewEditor({
                     </div>
                   </div>
                   <div className="row">
-                    <label className="row" style={{ gap: '0.35rem', fontSize: '0.85rem' }}>
+                    <label className="check-row" style={{ padding: 0, fontSize: '0.86rem' }}>
                       <input
                         type="checkbox"
                         checked={ev.confirmed}
@@ -215,7 +213,7 @@ export function EventReviewEditor({
                           updateEvent(ev.id, (prev) => ({ ...prev, confirmed: e.target.checked }))
                         }
                       />
-                      Confirmed for form &amp; roster
+                      Confirmed
                     </label>
                     <button
                       type="button"
@@ -227,17 +225,19 @@ export function EventReviewEditor({
                   </div>
                 </div>
 
-                {ev.sourceExcerpt && (
-                  <div className="excerpt-box" style={{ marginBottom: '0.85rem' }}>
-                    <strong>Brochure Excerpt{ev.sourcePage ? ` (Page ${ev.sourcePage})` : ''}:</strong>{' '}
-                    {ev.sourceExcerpt}
+                {ev.reviewNote && (
+                  <div className="alert alert-warning" style={{ marginBottom: '0.75rem' }}>
+                    <strong>! Review Note:</strong> {ev.reviewNote}
                   </div>
                 )}
 
-                {ev.reviewNote && (
-                  <div className="alert alert-warning" style={{ marginBottom: '0.85rem' }}>
-                    <strong>Review Note:</strong> {ev.reviewNote}
-                  </div>
+                {ev.sourceExcerpt && (
+                  <details className="details-box" style={{ marginBottom: '0.8rem' }}>
+                    <summary className="details-summary">
+                      Source excerpt{ev.sourcePage ? ` (Page ${ev.sourcePage})` : ''}
+                    </summary>
+                    <div className="details-body">{ev.sourceExcerpt}</div>
+                  </details>
                 )}
 
                 <div className="grid-2">
@@ -357,7 +357,7 @@ export function EventReviewEditor({
 
                   <div className="field">
                     <label htmlFor={`${ev.id}-limit`} className="field-label">
-                      College Participant Limit (Max Students)
+                      Participant Limit (Max Students)
                       {isUnclear('participantLimit') && (
                         <span className="badge badge-warning">Unclear — Verify</span>
                       )}
@@ -427,45 +427,56 @@ export function EventReviewEditor({
                   </div>
                 )}
 
-                <div className="field">
-                  <label htmlFor={`${ev.id}-eligibility`} className="field-label">
-                    Eligibility
-                    {isUnclear('eligibility') && <span className="badge badge-warning">Unclear</span>}
-                  </label>
-                  <input
-                    id={`${ev.id}-eligibility`}
-                    className={`input ${isUnclear('eligibility') ? 'input-unclear' : ''}`}
-                    value={ev.eligibility}
-                    placeholder="e.g., UG Computer Science / BCA students"
-                    onChange={(e) => {
-                      clearUnclearFlag(ev.id, 'eligibility');
-                      updateEvent(ev.id, (prev) => ({ ...prev, eligibility: e.target.value }));
-                    }}
-                  />
-                </div>
+                <details
+                  className="details-box"
+                  open={isUnclear('eligibility') || isUnclear('rules')}
+                >
+                  <summary className="details-summary">
+                    Eligibility &amp; rules
+                    {(isUnclear('eligibility') || isUnclear('rules')) && (
+                      <span className="badge badge-warning">Unclear</span>
+                    )}
+                  </summary>
+                  <div className="details-body">
+                    <div className="field">
+                      <label htmlFor={`${ev.id}-eligibility`} className="field-label">
+                        Eligibility
+                      </label>
+                      <input
+                        id={`${ev.id}-eligibility`}
+                        className={`input ${isUnclear('eligibility') ? 'input-unclear' : ''}`}
+                        value={ev.eligibility}
+                        placeholder="e.g., UG Computer Science / BCA students"
+                        onChange={(e) => {
+                          clearUnclearFlag(ev.id, 'eligibility');
+                          updateEvent(ev.id, (prev) => ({ ...prev, eligibility: e.target.value }));
+                        }}
+                      />
+                    </div>
 
-                <div className="field" style={{ marginBottom: 0 }}>
-                  <label htmlFor={`${ev.id}-rules`} className="field-label">
-                    Rules &amp; Notes
-                    {isUnclear('rules') && <span className="badge badge-warning">Unclear</span>}
-                  </label>
-                  <textarea
-                    id={`${ev.id}-rules`}
-                    rows={2}
-                    className={`textarea ${isUnclear('rules') ? 'input-unclear' : ''}`}
-                    value={ev.rules}
-                    placeholder="Key competition rules, equipment requirements, round format..."
-                    onChange={(e) => {
-                      clearUnclearFlag(ev.id, 'rules');
-                      updateEvent(ev.id, (prev) => ({ ...prev, rules: e.target.value }));
-                    }}
-                  />
-                </div>
+                    <div className="field" style={{ marginBottom: 0 }}>
+                      <label htmlFor={`${ev.id}-rules`} className="field-label">
+                        Rules &amp; Notes
+                      </label>
+                      <textarea
+                        id={`${ev.id}-rules`}
+                        rows={2}
+                        className={`textarea ${isUnclear('rules') ? 'input-unclear' : ''}`}
+                        value={ev.rules}
+                        placeholder="Key competition rules, equipment requirements, round format..."
+                        onChange={(e) => {
+                          clearUnclearFlag(ev.id, 'rules');
+                          updateEvent(ev.id, (prev) => ({ ...prev, rules: e.target.value }));
+                        }}
+                      />
+                    </div>
+                  </div>
+                </details>
               </article>
             );
           })}
 
-          <div className="row" style={{ justifyContent: 'space-between', marginTop: '0.5rem' }}>
+          <div className="row" style={{ justifyContent: 'space-between', marginTop: '0.25rem' }}>
             <button type="button" className="btn" onClick={handleAddEvent}>
               + Add Another Event
             </button>

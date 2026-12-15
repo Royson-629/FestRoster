@@ -91,12 +91,13 @@ describe('Milestone 5: End-to-End Workflow & API Contract Verification', () => {
 
     const codeSprintSection = screen.getByRole('region', { name: /Roster for CodeSprint Debugging/i });
     await user.click(
-      within(codeSprintSection).getByRole('button', { name: /Select Applicant for CodeSprint Debugging/i }),
+      within(codeSprintSection).getByRole('button', { name: /Select students/i }),
     );
-    const dropdown = within(codeSprintSection).getByTestId('applicant-dropdown-evt-coding-sprint');
-    await user.click(within(dropdown).getByRole('button', { name: /^Select$/i }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: /^Select$/i }));
+    await user.click(within(dialog).getByRole('button', { name: /Done selecting/i }));
 
-    await user.click(screen.getByRole('button', { name: /Finalize Roster/i }));
+    await user.click(screen.getByRole('button', { name: /Finalize roster/i }));
     await screen.findByText(/Roster finalized and locked/i);
 
     await user.click(screen.getByRole('button', { name: /Letter & WA/i }));

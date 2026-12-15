@@ -62,10 +62,10 @@ export function FinalRosterPage() {
       <main className="main-container">
         <div className="row no-print" style={{ justifyContent: 'space-between', marginBottom: '1rem' }}>
           <Link to="/" className="btn">
-            ← Back to Teacher Workspace
+            ← Back to workspace
           </Link>
           <button type="button" className="btn btn-primary" onClick={() => window.print()}>
-            Print Final Roster
+            Print roster
           </button>
         </div>
 
@@ -78,9 +78,11 @@ export function FinalRosterPage() {
         ) : (
           <div className="stack">
             <header className="card">
-              <div className="row" style={{ justifyContent: 'space-between' }}>
+              <div className="card-header" style={{ marginBottom: 0 }}>
                 <div>
-                  <h1 style={{ margin: 0, fontSize: '1.35rem' }}>{fest.name} — Team Roster</h1>
+                  <h1 className="card-title" style={{ fontSize: '1.25rem' }}>
+                    {fest.name} — Team Roster
+                  </h1>
                   <p className="card-subtitle">
                     Host: {fest.hostCollege} • {fest.venue} ({fest.startDate} to {fest.endDate})
                   </p>
@@ -91,8 +93,8 @@ export function FinalRosterPage() {
                   }
                 >
                   {roster.status === 'FINALIZED'
-                    ? `Finalized (${formatIsoDateTime(roster.finalizedAt)})`
-                    : 'Draft (Not Finalized Yet)'}
+                    ? `✓ Finalized (${formatIsoDateTime(roster.finalizedAt)})`
+                    : '• Draft (Not Finalized Yet)'}
                 </span>
               </div>
             </header>
@@ -115,7 +117,7 @@ export function FinalRosterPage() {
                         </div>
                       </div>
                       <span className="badge badge-info">
-                        {selected.length} / {ev.participantLimit ?? 'TBA'} Selected
+                        {selected.length} of {ev.participantLimit ?? '?'} selected
                       </span>
                     </div>
 
@@ -124,37 +126,72 @@ export function FinalRosterPage() {
                         No participants selected for this event.
                       </p>
                     ) : (
-                      <table className="letter-table" style={{ marginBottom: 0 }}>
-                        <thead>
-                          <tr>
-                            <th>#</th>
-                            <th>Student Name</th>
-                            <th>Class &amp; Section</th>
-                            <th>Register Number</th>
-                            <th>Self-Reported Experience</th>
-                          </tr>
-                        </thead>
-                        <tbody>
+                      <>
+                        {/* Mobile card layout */}
+                        <div className="roster-mobile-list">
                           {selected.map((student, idx) => {
                             const interest = student.eventInterests.find(
                               (i) => i.eventId === ev.id,
                             );
                             return (
-                              <tr key={student.id}>
-                                <td>{idx + 1}</td>
-                                <td>{student.fullName}</td>
-                                <td>{student.classAndSection}</td>
-                                <td>{student.registerNumber}</td>
-                                <td>
-                                  {interest?.experienceLevel === 'EXPERIENCED'
-                                    ? 'Experienced'
-                                    : 'New / Beginner'}
-                                </td>
-                              </tr>
+                              <div key={student.id} className="applicant-option">
+                                <div className="applicant-option-body">
+                                  <strong>
+                                    {idx + 1}. {student.fullName}
+                                  </strong>
+                                  <div className="field-hint" style={{ marginTop: '0.2rem' }}>
+                                    {student.classAndSection} • {student.registerNumber}
+                                  </div>
+                                  <div style={{ marginTop: '0.3rem' }}>
+                                    <span className="badge badge-neutral">
+                                      Self-reported:{' '}
+                                      {interest?.experienceLevel === 'EXPERIENCED'
+                                        ? 'Experienced'
+                                        : 'New'}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
                             );
                           })}
-                        </tbody>
-                      </table>
+                        </div>
+
+                        {/* Desktop & Print table layout */}
+                        <table
+                          className="letter-table roster-desktop-table"
+                          style={{ marginBottom: 0 }}
+                        >
+                          <thead>
+                            <tr>
+                              <th style={{ width: '44px' }}>#</th>
+                              <th>Student Name</th>
+                              <th>Class &amp; Section</th>
+                              <th>Register Number</th>
+                              <th>Self-Reported Experience</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {selected.map((student, idx) => {
+                              const interest = student.eventInterests.find(
+                                (i) => i.eventId === ev.id,
+                              );
+                              return (
+                                <tr key={student.id}>
+                                  <td>{idx + 1}</td>
+                                  <td>{student.fullName}</td>
+                                  <td>{student.classAndSection}</td>
+                                  <td>{student.registerNumber}</td>
+                                  <td>
+                                    {interest?.experienceLevel === 'EXPERIENCED'
+                                      ? 'Experienced'
+                                      : 'New / Beginner'}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </>
                     )}
                   </section>
                 );

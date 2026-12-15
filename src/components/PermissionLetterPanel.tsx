@@ -64,22 +64,20 @@ export function PermissionLetterPanel({
         <div className="card-header">
           <div>
             <h2 id="permission-letter-heading" className="card-title">
-              Permission Letter Generator
+              Permission letter
             </h2>
             <p className="card-subtitle">
-              Edit institutional details before printing. Phone numbers and emails are omitted from
-              the letter for student privacy.
+              Print or download the official letter (phone numbers and emails are left out).
             </p>
           </div>
           <span className={isFinalized ? 'badge badge-success' : 'badge badge-warning'}>
-            Roster: {roster.status}
+            {isFinalized ? '✓ Finalized' : '! Draft roster'}
           </span>
         </div>
 
         {!isFinalized && (
           <div className="alert alert-warning" role="status">
-            Finalize your roster in Step 3 before printing or downloading the official permission
-            letter.
+            Finalize your roster in Stage 3 before printing or downloading the permission letter.
           </div>
         )}
 
@@ -94,122 +92,133 @@ export function PermissionLetterPanel({
           </div>
         )}
 
-        <form onSubmit={handleSubmit}>
-          <div className="grid-2">
-            <div className="field">
-              <label htmlFor="letter-institution" className="field-label">
-                Institution Name
-              </label>
-              <input
-                id="letter-institution"
-                className="input"
-                value={settings.institutionName}
-                onChange={(e) => setSettings({ ...settings, institutionName: e.target.value })}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="letter-fest-name" className="field-label">
-                Fest Name
-              </label>
-              <input
-                id="letter-fest-name"
-                className="input"
-                value={settings.festName}
-                onChange={(e) => setSettings({ ...settings, festName: e.target.value })}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="letter-host-venue" className="field-label">
-                Host / Venue
-              </label>
-              <input
-                id="letter-host-venue"
-                className="input"
-                value={settings.hostVenue}
-                onChange={(e) => setSettings({ ...settings, hostVenue: e.target.value })}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="letter-dates" className="field-label">
-                Fest Dates
-              </label>
-              <input
-                id="letter-dates"
-                className="input"
-                value={settings.festDatesText}
-                onChange={(e) => setSettings({ ...settings, festDatesText: e.target.value })}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="letter-recipient" className="field-label">
-                Recipient Block
-              </label>
-              <textarea
-                id="letter-recipient"
-                rows={3}
-                className="textarea"
-                value={settings.recipientBlock}
-                onChange={(e) => setSettings({ ...settings, recipientBlock: e.target.value })}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="letter-signature" className="field-label">
-                Signature Block
-              </label>
-              <textarea
-                id="letter-signature"
-                rows={3}
-                className="textarea"
-                value={settings.signatureBlock}
-                onChange={(e) => setSettings({ ...settings, signatureBlock: e.target.value })}
-              />
-            </div>
-          </div>
-
-          <div className="row print-controls" style={{ justifyContent: 'space-between' }}>
-            <button type="submit" className="btn" disabled={isSaving}>
-              {isSaving ? 'Saving...' : 'Save Letter Details'}
-            </button>
-
-            <div className="row">
-              {useMocks ? (
+        <div className="row print-controls" style={{ justifyContent: 'space-between', marginBottom: '0.85rem' }}>
+          <div className="row">
+            {useMocks ? (
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={!isFinalized}
+                onClick={() => window.print()}
+              >
+                Print / Save as PDF
+              </button>
+            ) : (
+              <>
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn"
                   disabled={!isFinalized}
                   onClick={() => window.print()}
                 >
-                  Print / Save as PDF
+                  Print View
                 </button>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    className="btn"
-                    disabled={!isFinalized}
-                    onClick={() => window.print()}
-                  >
-                    Print View
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    disabled={!isFinalized || isDownloadingPdf}
-                    onClick={() => void onDownloadPdf()}
-                  >
-                    {isDownloadingPdf ? 'Downloading PDF...' : 'Download PDF from Backend'}
-                  </button>
-                </>
-              )}
-            </div>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={!isFinalized || isDownloadingPdf}
+                  onClick={() => void onDownloadPdf()}
+                >
+                  {isDownloadingPdf ? 'Downloading PDF...' : 'Download PDF from Backend'}
+                </button>
+              </>
+            )}
           </div>
-        </form>
+
+          {isFinalized && (
+            <a href="#whatsapp-invites" className="btn btn-sm">
+              WhatsApp invites ↓
+            </a>
+          )}
+        </div>
+
+        <details className="details-box">
+          <summary className="details-summary">
+            Edit letter details (institution, recipient, dates, signature)
+          </summary>
+          <form onSubmit={handleSubmit} className="details-body">
+            <div className="grid-2">
+              <div className="field">
+                <label htmlFor="letter-institution" className="field-label">
+                  Institution Name
+                </label>
+                <input
+                  id="letter-institution"
+                  className="input"
+                  value={settings.institutionName}
+                  onChange={(e) => setSettings({ ...settings, institutionName: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="letter-fest-name" className="field-label">
+                  Fest Name
+                </label>
+                <input
+                  id="letter-fest-name"
+                  className="input"
+                  value={settings.festName}
+                  onChange={(e) => setSettings({ ...settings, festName: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="letter-host-venue" className="field-label">
+                  Host / Venue
+                </label>
+                <input
+                  id="letter-host-venue"
+                  className="input"
+                  value={settings.hostVenue}
+                  onChange={(e) => setSettings({ ...settings, hostVenue: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="letter-dates" className="field-label">
+                  Fest Dates
+                </label>
+                <input
+                  id="letter-dates"
+                  className="input"
+                  value={settings.festDatesText}
+                  onChange={(e) => setSettings({ ...settings, festDatesText: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="letter-recipient" className="field-label">
+                  Recipient Block
+                </label>
+                <textarea
+                  id="letter-recipient"
+                  rows={3}
+                  className="textarea"
+                  value={settings.recipientBlock}
+                  onChange={(e) => setSettings({ ...settings, recipientBlock: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="letter-signature" className="field-label">
+                  Signature Block
+                </label>
+                <textarea
+                  id="letter-signature"
+                  rows={3}
+                  className="textarea"
+                  value={settings.signatureBlock}
+                  onChange={(e) => setSettings({ ...settings, signatureBlock: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <button type="submit" className="btn btn-primary" disabled={isSaving}>
+              {isSaving ? 'Saving...' : 'Save Letter Details'}
+            </button>
+          </form>
+        </details>
       </div>
 
       {isFinalized && (
         <article className="letter-sheet" data-testid="permission-letter-preview">
           <div className="letter-header">
-            <h3 style={{ margin: 0, fontSize: '1.25rem', textTransform: 'uppercase' }}>
+            <h3 style={{ margin: 0, fontSize: '1.2rem', textTransform: 'uppercase' }}>
               {settings.institutionName}
             </h3>
             <p style={{ margin: '0.25rem 0 0', fontSize: '0.9rem' }}>
@@ -217,7 +226,7 @@ export function PermissionLetterPanel({
             </p>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
+          <div className="letter-meta-row">
             <div style={{ whiteSpace: 'pre-line' }}>
               <strong>To,</strong>
               {'\n'}
@@ -250,10 +259,10 @@ export function PermissionLetterPanel({
               <table className="letter-table">
                 <thead>
                   <tr>
-                    <th style={{ width: '48px' }}>#</th>
+                    <th style={{ width: '36px' }}>#</th>
                     <th>Student Name</th>
-                    <th>Class &amp; Section</th>
-                    <th>Register Number</th>
+                    <th>Class</th>
+                    <th>Register No.</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -270,7 +279,7 @@ export function PermissionLetterPanel({
             </div>
           ))}
 
-          <div style={{ marginTop: '2.25rem', whiteSpace: 'pre-line' }}>
+          <div style={{ marginTop: '2rem', whiteSpace: 'pre-line' }}>
             Yours sincerely,
             {'\n\n'}
             {settings.signatureBlock}

@@ -24,27 +24,29 @@ describe('Milestone 3: Private Teacher Dashboard and Final Roster', () => {
     await screen.findByRole('button', { name: /Students \(5\)/i });
     await user.click(screen.getByRole('button', { name: /Students \(5\)/i }));
 
-    // CodeSprint has 2/2 selected in demo seed, PixelCraft has 1/2
-    expect(screen.getByTestId('count-evt-coding-sprint')).toHaveTextContent('Selected: 2 / 2');
-    expect(screen.getByTestId('count-evt-ui-design')).toHaveTextContent('Selected: 1 / 2');
+    // CodeSprint has 2 of 2 selected in demo seed, PixelCraft has 1 of 2
+    expect(screen.getByTestId('count-evt-coding-sprint')).toHaveTextContent('2 of 2 selected');
+    expect(screen.getByTestId('count-evt-ui-design')).toHaveTextContent('1 of 2 selected');
 
     const codeSprintSection = screen.getByRole('region', { name: /Roster for CodeSprint Debugging/i });
     await user.click(
-      within(codeSprintSection).getByRole('button', { name: /Select Applicant for CodeSprint Debugging/i }),
+      within(codeSprintSection).getByRole('button', { name: /Select students/i }),
     );
 
-    // Beginner Sneha Iyer is listed and not auto-rejected; button shows Limit Reached (2/2)
-    expect(within(codeSprintSection).getByText(/Sneha Iyer/i)).toBeInTheDocument();
+    const dialog = await screen.findByRole('dialog');
+
+    // Beginner Sneha Iyer is listed and not auto-rejected; button shows Limit reached (2 of 2)
+    expect(within(dialog).getByText(/Sneha Iyer/i)).toBeInTheDocument();
     expect(
-      within(codeSprintSection).getByText(/Practiced 100\+ debugging problems/i),
+      within(dialog).getByText(/Practiced 100\+ debugging problems/i),
     ).toBeInTheDocument();
     expect(
-      within(codeSprintSection).getByRole('button', { name: /Limit Reached/i }),
+      within(dialog).getByRole('button', { name: /Limit reached/i }),
     ).toBeDisabled();
 
-    // Search by register number or class inside the dropdown
-    const dropdown = within(codeSprintSection).getByTestId('applicant-dropdown-evt-coding-sprint');
-    const searchInput = within(codeSprintSection).getByLabelText(/Search Applicants/i);
+    // Search by register number or class inside the picker sheet
+    const dropdown = within(dialog).getByTestId('applicant-dropdown-evt-coding-sprint');
+    const searchInput = within(dialog).getByLabelText(/Search applicants/i);
     await user.type(searchInput, '26BCA0018');
     expect(within(dropdown).getByText(/Sneha Iyer/i)).toBeInTheDocument();
     expect(within(dropdown).queryByText(/Aarav Menon/i)).not.toBeInTheDocument();
@@ -52,11 +54,12 @@ describe('Milestone 3: Private Teacher Dashboard and Final Roster', () => {
     // Clear search and test experience filter
     await user.clear(searchInput);
     await user.selectOptions(
-      within(codeSprintSection).getByLabelText(/Optional Experience Filter/i),
+      within(dialog).getByLabelText(/Experience/i),
       'EXPERIENCED',
     );
     expect(within(dropdown).getByText(/Aarav Menon/i)).toBeInTheDocument();
     expect(within(dropdown).queryByText(/Sneha Iyer/i)).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /Done selecting/i }));
   });
 
   it('flags overlapping event times when same student is selected for clashing events and allows finalizing', async () => {
@@ -70,18 +73,22 @@ describe('Milestone 3: Private Teacher Dashboard and Final Roster', () => {
     // PixelCraft (10:30-12:30) clashes with CodeSprint (9:30-11:30). Aarav is already in CodeSprint.
     const uiSection = screen.getByRole('region', { name: /Roster for PixelCraft UI\/UX Challenge/i });
     await user.click(
-      within(uiSection).getByRole('button', { name: /Select Applicant for PixelCraft/i }),
+      within(uiSection).getByRole('button', { name: /Select students/i }),
     );
 
-    // Select Aarav Menon (beginner for UI/UX, experienced in CodeSprint)
-    const selectButtons = within(uiSection).getAllByRole('button', { name: /^Select$/i });
+    const dialog = await screen.findByRole('dialog');
+    // Conflict warning is shown inline right inside the picker before/when selecting
+    expect(within(dialog).getByText(/Time clash with CodeSprint Debugging/i)).toBeInTheDocument();
+
+    const selectButtons = within(dialog).getAllByRole('button', { name: /^Select$/i });
     await user.click(selectButtons[0]);
+    await user.click(within(dialog).getByRole('button', { name: /Done selecting/i }));
 
     const clashBox = await screen.findByTestId('clash-warnings');
     expect(clashBox).toHaveTextContent(/Aarav Menon \(Demo\)/i);
     expect(clashBox).toHaveTextContent(/overlap/i);
 
-    await user.click(screen.getByRole('button', { name: /Finalize Roster/i }));
+    await user.click(screen.getByRole('button', { name: /Finalize roster/i }));
 
     await waitFor(() => {
       expect(screen.getByText(/Roster finalized and locked/i)).toBeInTheDocument();

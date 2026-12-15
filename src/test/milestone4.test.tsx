@@ -45,7 +45,8 @@ describe('Milestone 4: Permission Letter and WhatsApp', () => {
     expect(within(letter).queryByText(/9000010001/)).not.toBeInTheDocument();
     expect(within(letter).queryByText(/aarav\.demo@example\.invalid/i)).not.toBeInTheDocument();
 
-    // Edit institution name and print
+    // Edit institution name inside expandable letter details and print
+    await user.click(screen.getByText(/Edit letter details/i));
     const instInput = screen.getByLabelText(/Institution Name/i);
     await user.clear(instInput);
     await user.type(instInput, 'St. Xavier Autonomous College');
@@ -64,6 +65,7 @@ describe('Milestone 4: Permission Letter and WhatsApp', () => {
     expect(screen.getByTestId('wa-draft-app-demo-02')).toBeInTheDocument();
     expect(screen.queryByTestId('wa-draft-app-demo-03')).not.toBeInTheDocument();
     const waSection = screen.getByRole('region', { name: /Private WhatsApp Group Invite Drafts/i });
+    await user.click(within(waSection).getByText(/Selected students not listed for WhatsApp/i));
     expect(within(waSection).getByText(/Rohan Fernandes \(Demo\)/i)).toBeInTheDocument();
     expect(within(waSection).getByText(/Did not opt in to WhatsApp messages/i)).toBeInTheDocument();
 
@@ -117,7 +119,8 @@ describe('Milestone 4: Permission Letter and WhatsApp', () => {
     expect(decodedHref).toContain('https://chat.whatsapp.com/AbCdEf12345');
 
     // Must not mark opened chat as sent
-    expect(screen.queryByText(/Marked as sent/i)).not.toBeInTheDocument();
+    const firstDraftCard = screen.getByTestId('wa-draft-app-demo-01');
+    expect(within(firstDraftCard).queryByText(/\bsent\b/i)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Download PDF from Backend/i }));
     await waitFor(() => {

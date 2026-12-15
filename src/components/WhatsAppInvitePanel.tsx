@@ -39,7 +39,6 @@ export function WhatsAppInvitePanel({
     const appMap = new Map(applications.map((a) => [a.id, a]));
     const eventMap = new Map(fest.events.map((e) => [e.id, e]));
 
-    // Deduplicate selected students and aggregate their assigned events
     const eventsByStudent = new Map<string, string[]>();
     for (const assignment of roster.assignments) {
       const event = eventMap.get(assignment.eventId);
@@ -116,16 +115,19 @@ export function WhatsAppInvitePanel({
   };
 
   return (
-    <section className="card" aria-labelledby="whatsapp-drafts-heading">
+    <section
+      id="whatsapp-invites"
+      className="card"
+      aria-labelledby="whatsapp-drafts-heading"
+    >
       <div className="card-header">
         <div>
           <h2 id="whatsapp-drafts-heading" className="card-title">
             Private WhatsApp Group Invite Drafts
           </h2>
           <p className="card-subtitle">
-            Create your WhatsApp group manually, paste its invite link below (kept strictly off
-            the public form), preview each opted-in student’s message, and tap Send in WhatsApp
-            yourself.
+            Paste your private group link, preview each opted-in student’s message, and tap Send in
+            WhatsApp yourself.
           </p>
         </div>
         <span className="badge badge-info">{drafts.length} Eligible Draft(s)</span>
@@ -133,9 +135,8 @@ export function WhatsAppInvitePanel({
 
       {useMocks && (
         <div className="alert alert-warning">
-          <strong>Demo Contacts Safety:</strong> Demo mode uses fictional phone numbers. Live{' '}
-          <code>wa.me</code> links are disabled for fictional contacts, while message previews remain
-          available for review.
+          Demo contacts use fictional phone numbers; live <code>wa.me</code> links stay disabled
+          while message previews remain active.
         </div>
       )}
 
@@ -153,8 +154,7 @@ export function WhatsAppInvitePanel({
             placeholder="https://chat.whatsapp.com/..."
           />
           <span className="field-hint">
-            FestRoster never creates WhatsApp groups or sends messages automatically, and never marks
-            an opened chat as sent.
+            Kept off the public form; chats are never sent automatically or marked as sent.
           </span>
         </div>
         <button type="submit" className="btn btn-primary" disabled={isSaving}>
@@ -164,8 +164,7 @@ export function WhatsAppInvitePanel({
 
       {roster.assignments.length === 0 ? (
         <p className="card-subtitle">
-          Select students in the Teacher Roster (Step 3) to prepare individual WhatsApp invite
-          messages.
+          Select students in Stage 3 to prepare individual WhatsApp invite messages.
         </p>
       ) : (
         <div className="stack">
@@ -176,7 +175,7 @@ export function WhatsAppInvitePanel({
               data-testid={`wa-draft-${draft.student.id}`}
             >
               <div className="row" style={{ justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <strong>{draft.student.fullName}</strong>{' '}
                   <span className="field-hint">
                     ({draft.student.classAndSection} • {draft.student.phoneCountryCode}{' '}
@@ -184,7 +183,7 @@ export function WhatsAppInvitePanel({
                   </span>
                 </div>
                 <span className="badge badge-success">
-                  Events: {draft.eventNames.join(', ')}
+                  ✓ {draft.eventNames.join(', ')}
                 </span>
               </div>
 
@@ -196,6 +195,7 @@ export function WhatsAppInvitePanel({
                   border: '1px solid var(--border-light)',
                   borderRadius: 'var(--radius-sm)',
                   whiteSpace: 'pre-wrap',
+                  overflowWrap: 'anywhere',
                   fontFamily: 'var(--font-sans)',
                   fontSize: '0.88rem',
                 }}
@@ -209,7 +209,7 @@ export function WhatsAppInvitePanel({
                   className="btn btn-sm"
                   onClick={() => void handleCopyMessage(draft.student.id, draft.messageText)}
                 >
-                  {copiedStudentId === draft.student.id ? 'Copied Message' : 'Copy Message'}
+                  {copiedStudentId === draft.student.id ? '✓ Copied Message' : 'Copy Message'}
                 </button>
 
                 {draft.isDemoDisabled ? (
@@ -236,16 +236,20 @@ export function WhatsAppInvitePanel({
           ))}
 
           {excluded.length > 0 && (
-            <div className="alert alert-info" style={{ marginBottom: 0 }}>
-              <strong>Selected Students Not Listed for WhatsApp ({excluded.length}):</strong>
-              <ul style={{ margin: '0.35rem 0 0 1.2rem', padding: 0 }}>
-                {excluded.map(({ student, reason }) => (
-                  <li key={student.id}>
-                    <strong>{student.fullName}</strong> ({student.classAndSection}): {reason}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <details className="details-box">
+              <summary className="details-summary">
+                Selected students not listed for WhatsApp ({excluded.length})
+              </summary>
+              <div className="details-body">
+                <ul style={{ margin: 0, paddingLeft: '1.15rem' }}>
+                  {excluded.map(({ student, reason }) => (
+                    <li key={student.id}>
+                      <strong>{student.fullName}</strong> ({student.classAndSection}): {reason}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </details>
           )}
         </div>
       )}

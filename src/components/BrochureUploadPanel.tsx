@@ -74,31 +74,30 @@ export function BrochureUploadPanel({
       <div className="card-header">
         <div>
           <h2 id="brochure-upload-heading" className="card-title">
-            1. Brochure Upload &amp; Preview
+            Brochure upload &amp; preview
           </h2>
           <p className="card-subtitle">
-            Upload a host fest brochure (PDF, JPG, or PNG) to extract draft events for review.
+            Upload a PDF, JPG, or PNG fest brochure to draft events for review.
           </p>
         </div>
         {extractionJob && (
           <span className={getStatusBadgeClass(extractionJob.status)}>
-            Status: {extractionJob.status.replace('_', ' ')}
+            {extractionJob.status === 'CONFIRMED' ? '✓ Confirmed' : `! ${extractionJob.status.replace('_', ' ')}`}
           </span>
         )}
       </div>
 
-      {useMocks && (
-        <div className="alert alert-info">
-          <strong>Demo Mode:</strong> Use the sample brochure button below for simulated extraction,
-          or choose a local PDF/JPG/PNG to test file preview. Demo Mode never pretends to read new
-          uploads — real extraction runs on your Spring Boot backend in API Mode.
-        </div>
-      )}
-
-      {extractionJob?.warningMessage && (
+      {extractionJob?.warningMessage ? (
         <div className="alert alert-warning" role="status">
           {extractionJob.warningMessage}
         </div>
+      ) : (
+        useMocks && (
+          <div className="alert alert-info">
+            Demo Mode: Load the sample brochure for simulated extraction, or pick a local file to
+            test preview (real parsing runs on Spring Boot).
+          </div>
+        )
       )}
 
       {(fileError || uploadError) && (
@@ -120,9 +119,6 @@ export function BrochureUploadPanel({
             disabled={isUploading}
             onChange={handleFileChange}
           />
-          <span className="field-hint">
-            Accepted formats: PDF documents and JPG/PNG photos of printed posters.
-          </span>
         </div>
 
         {useMocks && (
@@ -145,8 +141,10 @@ export function BrochureUploadPanel({
         {(localFile || activeBrochure) && (
           <div className="preview-box" data-testid="brochure-preview">
             <div className="row" style={{ justifyContent: 'space-between' }}>
-              <div>
-                <strong>{localFile ? localFile.name : activeBrochure?.fileName}</strong>
+              <div style={{ minWidth: 0 }}>
+                <strong style={{ overflowWrap: 'anywhere' }}>
+                  {localFile ? localFile.name : activeBrochure?.fileName}
+                </strong>
                 <div className="field-hint">
                   {localFile
                     ? `${localFile.type || 'file'} • ${formatFileSize(localFile.size)}`
@@ -154,7 +152,7 @@ export function BrochureUploadPanel({
                 </div>
               </div>
               {activeBrochure?.isSampleBrochure && (
-                <span className="badge badge-warning">Sample Demo Brochure</span>
+                <span className="badge badge-warning">Sample Demo</span>
               )}
             </div>
 
@@ -174,18 +172,9 @@ export function BrochureUploadPanel({
                 aria-label={`PDF preview of ${localFile?.name ?? 'brochure'}`}
               >
                 <p className="field-hint" style={{ marginTop: '0.75rem' }}>
-                  PDF preview ready ({localFile?.name}). Your browser does not embed PDFs inline in
-                  this view.
+                  PDF preview ready ({localFile?.name}).
                 </p>
               </object>
-            )}
-
-            {!localFile && activeBrochure?.isSampleBrochure && (
-              <div className="excerpt-box" style={{ marginTop: '0.75rem' }}>
-                <strong>Simulated Brochure Loaded:</strong> TechSpark 2026 Inter-Collegiate Fest
-                (5-page sample PDF). 4 events drafted — 1 event has unclear timing/limit fields
-                flagged for review.
-              </div>
             )}
           </div>
         )}
