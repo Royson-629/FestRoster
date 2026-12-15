@@ -1,58 +1,46 @@
 :root {
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif;
-  --font-serif: 'Georgia', 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, 'JetBrains Mono', monospace;
 
-  /* Light milky canvas fallback & solid bright white content cards */
-  --bg-fallback: #f2eee6;
-  --bg-glass: rgba(255, 255, 255, 0.68);
-  --bg-glass-strong: rgba(255, 255, 255, 0.82);
-  --bg-surface: rgba(255, 255, 255, 0.97);
-  --bg-surface-solid: #ffffff;
-  --bg-ivory: #fcfaf5;
-  --bg-subtle: #f5f2eb;
+  /* Core Identity Palette: Warm Ivory, Deep Pine, Soft Sage, Subtle Brass */
+  --bg-page: #f5f2ea;
+  --bg-surface: #fffefb;
+  --bg-subtle: #efede4;
 
-  /* Charcoal ink */
-  --text-primary: #1d2025;
-  --text-secondary: #535862;
-  --text-muted: #707580;
+  --text-primary: #202821;
+  --text-secondary: #566257;
 
-  /* Thin translucent & solid borders */
-  --border-glass: rgba(255, 255, 255, 0.72);
-  --border-light: rgba(29, 32, 37, 0.08);
-  --border-strong: rgba(29, 32, 37, 0.16);
+  --border-color: #dddcd2;
+  --border-strong: #c7c5b8;
 
-  /* Warm golden yellow accent (#FFCC49) with dark charcoal text */
-  --accent: #ffcc49;
-  --accent-hover: #f5bf36;
-  --accent-ink: #1d2025;
-  --accent-soft: #fff7dd;
-  --accent-border: #efd37e;
+  --pine: #234c3d;
+  --pine-hover: #1b3b2f;
+  --pine-ink: #ffffff;
 
-  /* Olive-sage confirmed & restrained red/amber attention tones */
-  --success-text: #2f4226;
-  --success-bg: #eef3e8;
-  --success-border: #c5d4b4;
+  --sage: #e4ede6;
+  --sage-border: #c5d6c9;
 
-  --warning-text: #7a4b04;
-  --warning-bg: #fef6df;
-  --warning-border: #f0cf7b;
+  --brass: #9a7b3a;
+  --brass-soft: #f5efe0;
+  --brass-border: #dfd1ae;
 
-  --danger-text: #991b1b;
-  --danger-bg: #fef2f2;
-  --danger-border: #f5bcbc;
+  --amber-bg: #f4e4bc;
+  --amber-text: #684213;
+  --amber-border: #e2cb91;
 
-  /* Generous iOS-style corner radii & soft diffused shadows */
-  --radius-sm: 14px;
-  --radius-md: 24px;
-  --radius-lg: 28px;
+  --error-text: #a12e35;
+  --error-bg: #fbefef;
+  --error-border: #e8c0c3;
 
-  --shadow-glass: 0 8px 28px rgba(29, 32, 37, 0.06);
-  --shadow-card: 0 10px 30px rgba(29, 32, 37, 0.07), 0 1px 3px rgba(29, 32, 37, 0.04);
-  --shadow-dock: 0 12px 34px rgba(29, 32, 37, 0.12), 0 1px 4px rgba(29, 32, 37, 0.06);
-  --shadow-sheet: 0 -10px 36px rgba(29, 32, 37, 0.16);
+  /* 8 px spacing scale */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
 
+  /* Geometry & tap targets */
+  --radius-card: 18px;
+  --radius-control: 12px;
   --tap-min: 44px;
-  --ease-calm: 180ms cubic-bezier(0.2, 0, 0, 1);
+  --ease-calm: 160ms ease;
 }

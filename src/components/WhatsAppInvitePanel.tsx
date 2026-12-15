@@ -130,7 +130,7 @@ export function WhatsAppInvitePanel({
             WhatsApp yourself.
           </p>
         </div>
-        <span className="badge badge-info">{drafts.length} Eligible Draft(s)</span>
+        <span className="badge badge-neutral">{drafts.length} Eligible Draft(s)</span>
       </div>
 
       {useMocks && (
@@ -182,7 +182,7 @@ export function WhatsAppInvitePanel({
                     {draft.student.phoneNumber})
                   </span>
                 </div>
-                <span className="badge badge-success">
+                <span className="badge badge-sage">
                   ✓ {draft.eventNames.join(', ')}
                 </span>
               </div>
@@ -226,7 +226,7 @@ export function WhatsAppInvitePanel({
                     href={draft.waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn btn-sm btn-success"
+                    className="btn btn-sm btn-primary"
                   >
                     Open Prefilled WhatsApp Chat
                   </a>

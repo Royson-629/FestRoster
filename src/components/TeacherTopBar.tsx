@@ -8,7 +8,7 @@ interface TeacherTopBarProps {
 
 export function TeacherTopBar({ teacher, useMocks }: TeacherTopBarProps) {
   return (
-    <header className="topbar glass-surface no-print">
+    <header className="topbar no-print">
       <div className="topbar-inner">
         <Link to="/" className="brand">
           <span className="brand-mark" aria-hidden="true">
@@ -21,8 +21,8 @@ export function TeacherTopBar({ teacher, useMocks }: TeacherTopBarProps) {
         </Link>
 
         <div className="topbar-meta">
-          <span className={useMocks ? 'badge badge-warning' : 'badge badge-info'}>
-            {useMocks ? '• Demo Mode' : '• Live API'}
+          <span className="badge badge-neutral">
+            {useMocks ? 'Demo Mode' : 'Live API'}
           </span>
           {teacher && (
             <span className="badge badge-neutral" title={teacher.email}>

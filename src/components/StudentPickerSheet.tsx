@@ -178,32 +178,31 @@ export function StudentPickerSheet({
                   : interest.motivation || 'New / Beginner (no note entered)';
 
               return (
-                <div key={app.id} className="applicant-option">
+                <div
+                  key={app.id}
+                  className={`applicant-option ${alreadySelected ? 'is-selected' : ''}`}
+                >
                   <div className="applicant-option-body">
-                    <div className="row" style={{ gap: '0.4rem' }}>
-                      <strong>{app.fullName}</strong>
-                      <span className="badge badge-neutral">
+                    <div className="row" style={{ gap: '6px' }}>
+                      <strong style={alreadySelected ? { color: 'var(--pine)' } : undefined}>
+                        {alreadySelected ? `✓ ${app.fullName}` : app.fullName}
+                      </strong>
+                      <span className="field-hint">
                         {app.classAndSection} • {app.registerNumber}
                       </span>
                     </div>
 
-                    <div className="row" style={{ marginTop: '0.35rem', gap: '0.4rem' }}>
-                      <span
-                        className={
-                          interest.experienceLevel === 'EXPERIENCED'
-                            ? 'badge badge-info'
-                            : 'badge badge-neutral'
-                        }
-                      >
+                    <div className="row" style={{ marginTop: '4px', gap: '6px' }}>
+                      <span className="badge badge-neutral">
                         Self-reported:{' '}
                         {interest.experienceLevel === 'EXPERIENCED' ? 'Experienced' : 'New'}
                       </span>
                       {conflictText && (
-                        <span className="badge badge-warning">! {conflictText}</span>
+                        <span className="badge badge-warning">{conflictText}</span>
                       )}
                     </div>
 
-                    <div className="field-hint" style={{ marginTop: '0.35rem' }}>
+                    <div className="field-hint" style={{ marginTop: '4px' }}>
                       {expSummary}
                     </div>
                   </div>
@@ -220,7 +219,7 @@ export function StudentPickerSheet({
                   ) : (
                     <button
                       type="button"
-                      className="btn btn-sm btn-primary"
+                      className="btn btn-sm"
                       disabled={isLocked || atCapacity}
                       onClick={() => onSelectStudent(event, app.id)}
                     >

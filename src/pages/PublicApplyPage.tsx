@@ -231,19 +231,19 @@ export function PublicApplyPage() {
   return (
     <main className="public-shell">
       <div className="public-container stack">
-        <header className="public-header-frosted glass-surface">
+        <header className="public-header-card">
           <div className="row" style={{ justifyContent: 'space-between' }}>
-            <span className="badge badge-info">FestRoster Interest Form</span>
+            <span className="badge badge-neutral">FestRoster Interest Form</span>
             <span
               className={
-                fest.applicationStatus === 'OPEN' ? 'badge badge-success' : 'badge badge-danger'
+                fest.applicationStatus === 'OPEN' ? 'badge badge-sage' : 'badge badge-danger'
               }
             >
               {fest.applicationStatus === 'OPEN'
-                ? '✓ Open'
+                ? 'Open'
                 : fest.applicationStatus === 'DEADLINE_PASSED'
-                  ? '! Deadline Passed'
-                  : '! Closed'}
+                  ? 'Deadline Passed'
+                  : 'Closed'}
             </span>
           </div>
 
@@ -266,7 +266,7 @@ export function PublicApplyPage() {
 
         {receipt ? (
           <section className="card" aria-live="polite">
-            <span className="badge badge-success">✓ Interest Submitted</span>
+            <span className="badge badge-sage">✓ Interest Submitted</span>
             <h2 className="card-title" style={{ marginTop: '0.65rem' }}>
               Thank you, {receipt.applicantName}
             </h2>
@@ -309,7 +309,7 @@ export function PublicApplyPage() {
                     Pick one or more events; experience is self-reported and beginners are welcome.
                   </p>
                 </div>
-                <span className="badge badge-info">{selectedCount} chosen</span>
+                <span className="badge badge-neutral">{selectedCount} chosen</span>
               </div>
 
               {fieldErrors.eventInterests && (
@@ -333,8 +333,8 @@ export function PublicApplyPage() {
                       key={ev.id}
                       className="preview-box"
                       style={{
-                        borderColor: sel.selected ? 'var(--accent)' : 'var(--border-light)',
-                        background: sel.selected ? '#ffffff' : 'var(--bg-subtle)',
+                        borderColor: sel.selected ? 'var(--pine)' : 'var(--border-color)',
+                        background: sel.selected ? 'var(--sage)' : 'var(--bg-surface)',
                       }}
                     >
                       <label

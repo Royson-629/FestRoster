@@ -90,14 +90,10 @@ export function FinalRosterPage() {
                     Host: {fest.hostCollege} • {fest.venue} ({fest.startDate} to {fest.endDate})
                   </p>
                 </div>
-                <span
-                  className={
-                    roster.status === 'FINALIZED' ? 'badge badge-success' : 'badge badge-warning'
-                  }
-                >
+                <span className={roster.status === 'FINALIZED' ? 'badge badge-sage' : 'badge badge-neutral'}>
                   {roster.status === 'FINALIZED'
                     ? `✓ Finalized (${formatIsoDateTime(roster.finalizedAt)})`
-                    : '• Draft (Not Finalized Yet)'}
+                    : 'Draft (Not Finalized Yet)'}
                 </span>
               </div>
             </header>
@@ -122,7 +118,7 @@ export function FinalRosterPage() {
                           </div>
                         </div>
                       </div>
-                      <span className="badge badge-info">
+                      <span className="badge badge-neutral">
                         {selected.length} of {ev.participantLimit ?? '?'} selected
                       </span>
                     </div>

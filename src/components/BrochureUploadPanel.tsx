@@ -14,13 +14,13 @@ interface BrochureUploadPanelProps {
 function getStatusBadgeClass(status: ExtractionStatus): string {
   switch (status) {
     case 'CONFIRMED':
-      return 'badge badge-success';
+      return 'badge badge-sage';
     case 'NEEDS_REVIEW':
       return 'badge badge-warning';
     case 'FAILED':
       return 'badge badge-danger';
     default:
-      return 'badge badge-info';
+      return 'badge badge-neutral';
   }
 }
 
@@ -82,7 +82,7 @@ export function BrochureUploadPanel({
         </div>
         {extractionJob && (
           <span className={getStatusBadgeClass(extractionJob.status)}>
-            {extractionJob.status === 'CONFIRMED' ? '✓ Confirmed' : `! ${extractionJob.status.replace('_', ' ')}`}
+            {extractionJob.status === 'CONFIRMED' ? '✓ Confirmed' : extractionJob.status.replace('_', ' ')}
           </span>
         )}
       </div>

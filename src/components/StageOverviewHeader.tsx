@@ -26,7 +26,6 @@ interface StageOverviewHeaderProps {
 export interface NextActionInfo {
   stageLabel: string;
   title: string;
-  description: string;
   ctaLabel: string;
   shortDockLabel: string;
   targetTab: WorkspaceTab;
@@ -42,11 +41,7 @@ export function deriveNextAction(fest: FestDetail, roster: RosterState | null): 
       title:
         fest.events.length === 0
           ? 'Upload a brochure or add events'
-          : 'Review and confirm fest events',
-      description:
-        unclearCount > 0
-          ? `${unclearCount} unclear field${unclearCount === 1 ? '' : 's'} flagged from the brochure.`
-          : 'Confirm event timings, rules, and limits before sharing.',
+          : `${unclearCount} unclear field${unclearCount === 1 ? '' : 's'} to review`,
       ctaLabel: 'Review brochure',
       shortDockLabel: 'Review',
       targetTab: 'brochure',
@@ -55,9 +50,8 @@ export function deriveNextAction(fest: FestDetail, roster: RosterState | null): 
 
   if (fest.status === 'DRAFT' || !fest.publicCode) {
     return {
-      stageLabel: 'Stage 2 of 4 • Ready to share',
-      title: 'Publish the student interest link',
-      description: `${confirmedCount} confirmed event${confirmedCount === 1 ? '' : 's'} ready.`,
+      stageLabel: 'Stage 2 of 4 • Share student link',
+      title: `${confirmedCount} confirmed event${confirmedCount === 1 ? '' : 's'} ready`,
       ctaLabel: 'Share student form',
       shortDockLabel: 'Share',
       targetTab: 'publish',
@@ -68,9 +62,8 @@ export function deriveNextAction(fest: FestDetail, roster: RosterState | null): 
   if (!roster || roster.status !== 'FINALIZED') {
     if (assignedCount === 0) {
       return {
-        stageLabel: 'Stage 3 of 4 • Collecting interest',
-        title: 'Select participants per event',
-        description: `${fest.applicationCount} application${fest.applicationCount === 1 ? '' : 's'} received.`,
+        stageLabel: 'Stage 3 of 4 • Student selection',
+        title: `${fest.applicationCount} student application${fest.applicationCount === 1 ? '' : 's'} received`,
         ctaLabel: 'Select participants',
         shortDockLabel: 'Select',
         targetTab: 'roster',
@@ -78,8 +71,7 @@ export function deriveNextAction(fest: FestDetail, roster: RosterState | null): 
     }
     return {
       stageLabel: 'Stage 3 of 4 • Roster in progress',
-      title: 'Review and finalize your roster',
-      description: `${assignedCount} slot${assignedCount === 1 ? '' : 's'} filled across ${confirmedCount} events.`,
+      title: `${assignedCount} slot${assignedCount === 1 ? '' : 's'} selected across ${confirmedCount} events`,
       ctaLabel: 'Finalize roster',
       shortDockLabel: 'Finalize',
       targetTab: 'roster',
@@ -89,7 +81,6 @@ export function deriveNextAction(fest: FestDetail, roster: RosterState | null): 
   return {
     stageLabel: 'Stage 4 of 4 • Roster finalized',
     title: 'Permission letter and WhatsApp invites ready',
-    description: 'Print or download the permission letter and prepare opted-in WhatsApp drafts.',
     ctaLabel: 'Preview permission letter',
     shortDockLabel: 'Letter',
     targetTab: 'communications',
@@ -119,6 +110,12 @@ export function StageOverviewHeader({
   const confirmedCount = activeFest.events.filter((e) => e.confirmed).length;
   const unclearCount = activeFest.events.reduce((sum, e) => sum + e.unclearFields.length, 0);
   const clashCount = roster?.clashWarnings.length ?? 0;
+
+  const isDeadlineApproaching = (() => {
+    if (!activeFest.applicationDeadline || activeFest.status !== 'PUBLISHED') return false;
+    const msLeft = new Date(activeFest.applicationDeadline).getTime() - Date.now();
+    return msLeft > 0 && msLeft < 48 * 60 * 60 * 1000;
+  })();
 
   const initials = teacher?.name
     ? teacher.name
@@ -158,13 +155,13 @@ export function StageOverviewHeader({
       <div className="hero-top-row">
         <span className="hero-eyebrow">
           <span>FestRoster</span>
-          <span className={useMocks ? 'badge badge-warning' : 'badge badge-info'}>
-            {useMocks ? '• Demo Mode' : '• Live API'}
+          <span className="badge badge-neutral">
+            {useMocks ? 'Demo Mode' : 'Live API'}
           </span>
         </span>
 
         {teacher && (
-          <span className="hero-avatar-pill glass-surface" title={teacher.email}>
+          <span className="hero-avatar-pill" title={teacher.email}>
             <span className="hero-avatar-dot" aria-hidden="true">
               {initials}
             </span>
@@ -184,11 +181,27 @@ export function StageOverviewHeader({
         </p>
       </div>
 
+      {/* Current Stage + One Solid Pine Next Action */}
+      <div className="next-action-strip">
+        <div className="next-action-copy">
+          <div className="next-action-stage">{nextAction.stageLabel}</div>
+          <p className="next-action-title">{nextAction.title}</p>
+        </div>
+
+        <button
+          type="button"
+          className={activeTab !== nextAction.targetTab ? 'btn btn-primary' : 'btn'}
+          onClick={() => onSelectTab(nextAction.targetTab)}
+        >
+          {nextAction.ctaLabel}
+        </button>
+      </div>
+
       <div className="fest-switcher-row">
         <select
           id="fest-selector"
           aria-label="Working on fest"
-          className="fest-switcher-select glass-surface"
+          className="fest-switcher-select"
           value={selectedFestId}
           onChange={(e) => onSelectFest(e.target.value)}
         >
@@ -201,17 +214,20 @@ export function StageOverviewHeader({
 
         <button
           type="button"
-          className="glass-pill glass-surface"
+          className="btn btn-sm"
           onClick={() => setShowCreateForm((prev) => !prev)}
         >
           {showCreateForm ? 'Cancel' : '+ New fest'}
         </button>
 
+        {isDeadlineApproaching && (
+          <span className="badge badge-warning">Deadline soon</span>
+        )}
         {unclearCount > 0 && (
-          <span className="badge badge-warning">! {unclearCount} unclear</span>
+          <span className="badge badge-warning">{unclearCount} unclear</span>
         )}
         {clashCount > 0 && (
-          <span className="badge badge-danger">! {clashCount} clash</span>
+          <span className="badge badge-danger">{clashCount} schedule clash</span>
         )}
       </div>
 
@@ -296,7 +312,7 @@ export function StageOverviewHeader({
           <button
             key={pill.id}
             type="button"
-            className={`glass-pill glass-surface ${activeTab === pill.id ? 'active' : ''}`}
+            className={`nav-pill ${activeTab === pill.id ? 'active' : ''}`}
             aria-current={activeTab === pill.id ? 'step' : undefined}
             onClick={() => onSelectTab(pill.id)}
           >
@@ -304,22 +320,6 @@ export function StageOverviewHeader({
           </button>
         ))}
       </nav>
-
-      <div className="desktop-next-action glass-surface">
-        <div style={{ minWidth: 0 }}>
-          <div className="field-hint" style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
-            {nextAction.stageLabel} — {nextAction.title}
-          </div>
-          <div className="field-hint">{nextAction.description}</div>
-        </div>
-        <button
-          type="button"
-          className={activeTab !== nextAction.targetTab ? 'btn btn-primary' : 'btn'}
-          onClick={() => onSelectTab(nextAction.targetTab)}
-        >
-          {nextAction.ctaLabel}
-        </button>
-      </div>
     </section>
   );
 }

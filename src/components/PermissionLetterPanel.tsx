@@ -70,8 +70,8 @@ export function PermissionLetterPanel({
               Print or download the official letter (phone numbers and emails are left out).
             </p>
           </div>
-          <span className={isFinalized ? 'badge badge-success' : 'badge badge-warning'}>
-            {isFinalized ? '✓ Finalized' : '! Draft roster'}
+          <span className={isFinalized ? 'badge badge-sage' : 'badge badge-warning'}>
+            {isFinalized ? '✓ Finalized' : 'Draft roster'}
           </span>
         </div>
 

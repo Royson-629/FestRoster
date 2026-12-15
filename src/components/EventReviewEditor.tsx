@@ -133,12 +133,12 @@ export function EventReviewEditor({
           </p>
         </div>
         <div className="row">
-          <span className="badge badge-info">
+          <span className="badge badge-neutral">
             {confirmedCount} of {draftEvents.length} confirmed
           </span>
           {totalUnclearCount > 0 && (
             <span className="badge badge-warning">
-              ! {totalUnclearCount} unclear
+              {totalUnclearCount} unclear
             </span>
           )}
         </div>
@@ -179,10 +179,10 @@ export function EventReviewEditor({
                 className="card"
                 style={{
                   borderColor:
-                    ev.unclearFields.length > 0 ? 'var(--warning-border)' : 'rgba(255, 255, 255, 0.9)',
+                    ev.unclearFields.length > 0 ? 'var(--amber-border)' : 'var(--border-color)',
                 }}
               >
-                <div className="card-header" style={{ marginBottom: '0.75rem' }}>
+                <div className="card-header" style={{ marginBottom: '12px' }}>
                   <div className="row" style={{ alignItems: 'flex-start', flex: '1 1 220px', flexWrap: 'nowrap' }}>
                     <EventIcon eventName={ev.name || 'Event'} />
                     <div style={{ minWidth: 0 }}>
@@ -191,9 +191,9 @@ export function EventReviewEditor({
                           {index + 1}. {ev.name || 'Untitled Event'}
                         </strong>
                         {ev.confirmed ? (
-                          <span className="badge badge-success">✓ Confirmed</span>
+                          <span className="badge badge-sage">✓ Confirmed</span>
                         ) : (
-                          <span className="badge badge-warning">! Needs Review</span>
+                          <span className="badge badge-warning">Needs Review</span>
                         )}
                         {ev.unclearFields.length > 0 && (
                           <span className="badge badge-warning">
@@ -201,7 +201,7 @@ export function EventReviewEditor({
                           </span>
                         )}
                       </div>
-                      <div className="field-hint" style={{ marginTop: '0.2rem' }}>
+                      <div className="field-hint" style={{ marginTop: '2px' }}>
                         {formatEventTimeRange(ev.startTime, ev.endTime)}
                         {ev.sourcePage ? ` • Source: Page ${ev.sourcePage}` : ''}
                       </div>

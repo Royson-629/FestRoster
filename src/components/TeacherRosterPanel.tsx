@@ -131,24 +131,20 @@ export function TeacherRosterPanel({
 
   return (
     <div className="stack">
-      <section className="card" style={{ padding: '0.95rem 1.05rem' }}>
-        <div className="row" style={{ justifyContent: 'space-between', marginBottom: '0.55rem' }}>
+      <section className="card">
+        <div className="row" style={{ justifyContent: 'space-between', marginBottom: '8px' }}>
           <div>
             <h2 className="card-title">Select participants</h2>
             <div className="field-hint">
               <strong>{applications.length}</strong> applied •{' '}
               <strong>{draftAssignments.length}</strong> selected
-              {hasUnsavedChanges ? ' • Unsaved' : ''}
+              {hasUnsavedChanges ? ' • Unsaved changes' : ''}
               {useMocks ? ' • Demo session' : ''}
             </div>
           </div>
           <div className="row">
-            <span
-              className={
-                roster.status === 'FINALIZED' ? 'badge badge-success' : 'badge badge-warning'
-              }
-            >
-              {roster.status === 'FINALIZED' ? '✓ Finalized' : '• Draft'}
+            <span className={roster.status === 'FINALIZED' ? 'badge badge-sage' : 'badge badge-neutral'}>
+              {roster.status === 'FINALIZED' ? '✓ Finalized' : 'Draft'}
             </span>
             <Link to={`/fests/${encodeURIComponent(fest.id)}/roster`} className="btn btn-sm">
               Clean roster view
@@ -157,7 +153,7 @@ export function TeacherRosterPanel({
         </div>
 
         {roster.status === 'FINALIZED' && (
-          <div className="alert alert-success" style={{ marginBottom: '0.65rem' }}>
+          <div className="alert alert-success" style={{ marginBottom: '8px' }}>
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <span>✓ Roster finalized on {formatIsoDateTime(roster.finalizedAt)}.</span>
               {isLocked && (
@@ -186,8 +182,8 @@ export function TeacherRosterPanel({
 
         {liveClashWarnings.length > 0 && (
           <div className="alert alert-warning" role="status" data-testid="clash-warnings">
-            <strong>! Schedule conflict / unclear timing ({liveClashWarnings.length}):</strong>
-            <ul style={{ margin: '0.35rem 0 0 1.15rem', padding: 0 }}>
+            <strong>Schedule conflict / unclear timing ({liveClashWarnings.length}):</strong>
+            <ul style={{ margin: '6px 0 0 18px', padding: 0 }}>
               {liveClashWarnings.map((w, idx) => (
                 <li key={`${w.applicationId}-${w.eventAId}-${w.eventBId}-${idx}`}>
                   <strong>{w.studentName}:</strong> {w.reason}
@@ -227,7 +223,8 @@ export function TeacherRosterPanel({
         confirmedEvents.map((ev) => {
           const selectedStudents = getSelectedForEvent(ev.id);
           const limit = ev.participantLimit;
-          const atCapacity = limit !== null && selectedStudents.length >= limit;
+          const remaining = limit !== null ? limit - selectedStudents.length : null;
+          const hasOneRemaining = remaining === 1;
           const hasUnclearRulesOrTiming =
             ev.unclearFields.length > 0 || !ev.startTime || !ev.endTime;
           const applicantsForEvent = applications.filter((app) =>
@@ -240,31 +237,29 @@ export function TeacherRosterPanel({
                 <div className="row" style={{ alignItems: 'flex-start', flex: '1 1 220px', flexWrap: 'nowrap' }}>
                   <EventIcon eventName={ev.name} />
                   <div style={{ minWidth: 0 }}>
-                    <div className="row" style={{ gap: '0.45rem' }}>
-                      <h3 className="card-title">{ev.name}</h3>
-                      <span className="badge badge-neutral">
-                        {ev.format === 'TEAM' ? 'Team' : 'Individual'}
-                      </span>
-                      {hasUnclearRulesOrTiming && (
-                        <span className="badge badge-warning">! Unclear timing/rule</span>
-                      )}
-                    </div>
-                    <div className="field-hint" style={{ marginTop: '0.25rem' }}>
+                    <h3 className="card-title">{ev.name}</h3>
+                    <div className="field-hint" style={{ marginTop: '2px' }}>
                       {formatEventTimeRange(ev.startTime, ev.endTime)} • {ev.venue || 'TBA'}
                     </div>
                   </div>
                 </div>
 
-                <span
-                  className={`badge ${atCapacity ? 'badge-success' : 'badge-info'}`}
-                  data-testid={`count-${ev.id}`}
-                >
-                  {selectedStudents.length} of {limit !== null ? limit : '?'} selected
-                </span>
+                <div className="row">
+                  {hasUnclearRulesOrTiming && (
+                    <span className="badge badge-warning">Unclear timing</span>
+                  )}
+                  <span
+                    className={`badge ${hasOneRemaining ? 'badge-warning' : 'badge-neutral'}`}
+                    data-testid={`count-${ev.id}`}
+                  >
+                    {selectedStudents.length} of {limit !== null ? limit : '?'} selected
+                    {hasOneRemaining ? ' • 1 seat left' : ''}
+                  </span>
+                </div>
               </div>
 
               {(ev.rules || ev.eligibility) && (
-                <details className="details-box" style={{ marginBottom: '0.85rem' }}>
+                <details className="details-box" style={{ marginBottom: '12px' }}>
                   <summary className="details-summary">Event rules &amp; eligibility</summary>
                   <div className="details-body">
                     {ev.eligibility && (
@@ -273,7 +268,7 @@ export function TeacherRosterPanel({
                       </div>
                     )}
                     {ev.rules && (
-                      <div style={{ marginTop: '0.25rem' }}>
+                      <div style={{ marginTop: '4px' }}>
                         <strong>Rules:</strong> {ev.rules}
                       </div>
                     )}
@@ -281,7 +276,7 @@ export function TeacherRosterPanel({
                 </details>
               )}
 
-              <div className="stack" style={{ gap: '0.5rem', marginBottom: '0.85rem' }}>
+              <div className="stack" style={{ gap: '8px', marginBottom: '12px' }}>
                 {selectedStudents.length === 0 ? (
                   <p className="field-hint" style={{ margin: 0 }}>
                     No students selected yet ({applicantsForEvent.length} applied).
@@ -295,39 +290,33 @@ export function TeacherRosterPanel({
                         (w.eventAId === ev.id || w.eventBId === ev.id),
                     );
                     return (
-                      <div key={student.id} className="applicant-option">
+                      <div key={student.id} className="applicant-option is-selected">
                         <div className="applicant-option-body">
-                          <div className="row" style={{ gap: '0.4rem' }}>
-                            <strong>{student.fullName}</strong>
-                            <span className="badge badge-neutral">
+                          <div className="row" style={{ gap: '6px' }}>
+                            <strong style={{ color: 'var(--pine)' }}>✓ {student.fullName}</strong>
+                            <span className="field-hint">
                               {student.classAndSection} • {student.registerNumber}
                             </span>
                           </div>
-                          <div className="row" style={{ marginTop: '0.3rem', gap: '0.4rem' }}>
-                            <span
-                              className={
-                                interest?.experienceLevel === 'EXPERIENCED'
-                                  ? 'badge badge-info'
-                                  : 'badge badge-neutral'
-                              }
-                            >
+                          <div className="row" style={{ marginTop: '4px', gap: '6px' }}>
+                            <span className="badge badge-neutral">
                               Self-reported:{' '}
                               {interest?.experienceLevel === 'EXPERIENCED' ? 'Experienced' : 'New'}
                             </span>
                             {studentConflicts.map((conflict, idx) => (
                               <span key={idx} className="badge badge-warning">
-                                ! {conflict.reason}
+                                {conflict.reason}
                               </span>
                             ))}
                           </div>
                           {interest?.experienceLevel === 'EXPERIENCED' &&
                             interest.pastCompetitionsAndOutcomes && (
-                              <div className="field-hint" style={{ marginTop: '0.25rem' }}>
+                              <div className="field-hint" style={{ marginTop: '4px' }}>
                                 {interest.pastCompetitionsAndOutcomes}
                               </div>
                             )}
                           {interest?.experienceLevel === 'NEW' && interest.motivation && (
-                            <div className="field-hint" style={{ marginTop: '0.25rem' }}>
+                            <div className="field-hint" style={{ marginTop: '4px' }}>
                               {interest.motivation}
                             </div>
                           )}
@@ -356,9 +345,6 @@ export function TeacherRosterPanel({
                 >
                   Select students ({applicantsForEvent.length} applied)
                 </button>
-                {atCapacity && (
-                  <span className="field-hint">✓ Limit reached ({limit})</span>
-                )}
               </div>
             </section>
           );
