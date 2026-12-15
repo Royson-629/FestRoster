@@ -5,6 +5,7 @@ import {
   isoToLocalInputValue,
   localInputValueToIsoWithOffset,
 } from '../utils/datetime';
+import { EventIcon } from './EventIcon';
 
 interface EventReviewEditorProps {
   events: FestEvent[];
@@ -183,25 +184,28 @@ export function EventReviewEditor({
                 }}
               >
                 <div className="card-header" style={{ marginBottom: '0.75rem' }}>
-                  <div>
-                    <div className="row">
-                      <strong>
-                        {index + 1}. {ev.name || 'Untitled Event'}
-                      </strong>
-                      {ev.confirmed ? (
-                        <span className="badge badge-success">✓ Confirmed</span>
-                      ) : (
-                        <span className="badge badge-warning">! Needs Review</span>
-                      )}
-                      {ev.unclearFields.length > 0 && (
-                        <span className="badge badge-warning">
-                          Unclear: {ev.unclearFields.map((f) => UNCLEAR_LABELS[f]).join(', ')}
-                        </span>
-                      )}
-                    </div>
-                    <div className="field-hint" style={{ marginTop: '0.2rem' }}>
-                      {formatEventTimeRange(ev.startTime, ev.endTime)}
-                      {ev.sourcePage ? ` • Source: Page ${ev.sourcePage}` : ''}
+                  <div className="row" style={{ alignItems: 'flex-start', flex: '1 1 220px', flexWrap: 'nowrap' }}>
+                    <EventIcon eventName={ev.name || 'Event'} />
+                    <div style={{ minWidth: 0 }}>
+                      <div className="row">
+                        <strong>
+                          {index + 1}. {ev.name || 'Untitled Event'}
+                        </strong>
+                        {ev.confirmed ? (
+                          <span className="badge badge-success">✓ Confirmed</span>
+                        ) : (
+                          <span className="badge badge-warning">! Needs Review</span>
+                        )}
+                        {ev.unclearFields.length > 0 && (
+                          <span className="badge badge-warning">
+                            Unclear: {ev.unclearFields.map((f) => UNCLEAR_LABELS[f]).join(', ')}
+                          </span>
+                        )}
+                      </div>
+                      <div className="field-hint" style={{ marginTop: '0.2rem' }}>
+                        {formatEventTimeRange(ev.startTime, ev.endTime)}
+                        {ev.sourcePage ? ` • Source: Page ${ev.sourcePage}` : ''}
+                      </div>
                     </div>
                   </div>
                   <div className="row">

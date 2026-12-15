@@ -9,11 +9,14 @@
     color: #000000 !important;
   }
 
+  body::before {
+    display: none !important;
+  }
+
   .no-print,
   .topbar,
   .stage-overview,
   .stepper,
-  .segmented,
   .alert,
   .print-controls {
     display: none !important;
@@ -27,9 +30,11 @@
 
   .letter-sheet {
     border: none !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
     padding: 0 !important;
     max-width: 100% !important;
+    background: #ffffff !important;
   }
 
   .roster-desktop-table {

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
+import { EventIcon } from '../components/EventIcon';
 import { useApiClient } from '../context/ApiClientContext';
 import {
   ApiClientError,
@@ -230,7 +231,7 @@ export function PublicApplyPage() {
   return (
     <main className="public-shell">
       <div className="public-container stack">
-        <header className="card">
+        <header className="public-header-frosted">
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <span className="badge badge-info">FestRoster Interest Form</span>
             <span
@@ -344,8 +345,8 @@ export function PublicApplyPage() {
                           style={{
                             display: 'flex',
                             alignItems: 'center',
-                            gap: '0.55rem',
-                            flex: '1 1 170px',
+                            gap: '0.6rem',
+                            flex: '1 1 190px',
                             minWidth: 0,
                           }}
                         >
@@ -354,6 +355,7 @@ export function PublicApplyPage() {
                             checked={sel.selected}
                             onChange={() => toggleEvent(ev.id)}
                           />
+                          <EventIcon eventName={ev.name} />
                           <strong style={{ fontSize: '1rem', overflowWrap: 'anywhere' }}>
                             {ev.name}
                           </strong>

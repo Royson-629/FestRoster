@@ -263,7 +263,7 @@ export function StageOverviewHeader({
 
         <button
           type="button"
-          className="btn btn-primary"
+          className={activeTab !== nextAction.targetTab ? 'btn btn-primary' : 'btn'}
           onClick={() => onSelectTab(nextAction.targetTab)}
         >
           {nextAction.ctaLabel}

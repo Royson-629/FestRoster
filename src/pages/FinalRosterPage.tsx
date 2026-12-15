@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { EventIcon } from '../components/EventIcon';
 import { TeacherTopBar } from '../components/TeacherTopBar';
 import { useApiClient, useAppEnv } from '../context/ApiClientContext';
 import {
@@ -110,10 +111,13 @@ export function FinalRosterPage() {
                 return (
                   <section key={ev.id} className="card">
                     <div className="card-header" style={{ marginBottom: '0.65rem' }}>
-                      <div>
-                        <h2 className="card-title">{ev.name}</h2>
-                        <div className="field-hint">
-                          {formatEventTimeRange(ev.startTime, ev.endTime)} • {ev.venue || 'TBA'}
+                      <div className="row" style={{ alignItems: 'flex-start', flex: '1 1 220px', flexWrap: 'nowrap' }}>
+                        <EventIcon eventName={ev.name} />
+                        <div style={{ minWidth: 0 }}>
+                          <h2 className="card-title">{ev.name}</h2>
+                          <div className="field-hint">
+                            {formatEventTimeRange(ev.startTime, ev.endTime)} • {ev.venue || 'TBA'}
+                          </div>
                         </div>
                       </div>
                       <span className="badge badge-info">

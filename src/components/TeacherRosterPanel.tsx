@@ -9,6 +9,7 @@ import type {
 } from '../types/api';
 import { formatEventTimeRange, formatIsoDateTime } from '../utils/datetime';
 import { computeRosterClashWarnings } from '../utils/validation';
+import { EventIcon } from './EventIcon';
 import { StudentPickerSheet } from './StudentPickerSheet';
 
 interface TeacherRosterPanelProps {
@@ -239,18 +240,21 @@ export function TeacherRosterPanel({
           return (
             <section key={ev.id} className="card" aria-label={`Roster for ${ev.name}`}>
               <div className="card-header">
-                <div style={{ flex: '1 1 220px' }}>
-                  <div className="row" style={{ gap: '0.45rem' }}>
-                    <h3 className="card-title">{ev.name}</h3>
-                    <span className="badge badge-neutral">
-                      {ev.format === 'TEAM' ? 'Team' : 'Individual'}
-                    </span>
-                    {hasUnclearRulesOrTiming && (
-                      <span className="badge badge-warning">! Unclear timing/rule</span>
-                    )}
-                  </div>
-                  <div className="field-hint" style={{ marginTop: '0.25rem' }}>
-                    {formatEventTimeRange(ev.startTime, ev.endTime)} • {ev.venue || 'TBA'}
+                <div className="row" style={{ alignItems: 'flex-start', flex: '1 1 220px', flexWrap: 'nowrap' }}>
+                  <EventIcon eventName={ev.name} />
+                  <div style={{ minWidth: 0 }}>
+                    <div className="row" style={{ gap: '0.45rem' }}>
+                      <h3 className="card-title">{ev.name}</h3>
+                      <span className="badge badge-neutral">
+                        {ev.format === 'TEAM' ? 'Team' : 'Individual'}
+                      </span>
+                      {hasUnclearRulesOrTiming && (
+                        <span className="badge badge-warning">! Unclear timing/rule</span>
+                      )}
+                    </div>
+                    <div className="field-hint" style={{ marginTop: '0.25rem' }}>
+                      {formatEventTimeRange(ev.startTime, ev.endTime)} • {ev.venue || 'TBA'}
+                    </div>
                   </div>
                 </div>
 
@@ -349,7 +353,7 @@ export function TeacherRosterPanel({
               <div className="row" style={{ justifyContent: 'space-between' }}>
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn roster-card-action"
                   disabled={isLocked}
                   onClick={() => setOpenPickerEventId(ev.id)}
                 >
