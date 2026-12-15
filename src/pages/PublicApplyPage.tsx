@@ -231,7 +231,7 @@ export function PublicApplyPage() {
   return (
     <main className="public-shell">
       <div className="public-container stack">
-        <header className="public-header-frosted">
+        <header className="public-header-frosted glass-surface">
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <span className="badge badge-info">FestRoster Interest Form</span>
             <span

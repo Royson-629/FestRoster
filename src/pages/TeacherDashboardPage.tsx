@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { BrochureUploadPanel } from '../components/BrochureUploadPanel';
 import { EventReviewEditor } from '../components/EventReviewEditor';
+import { MobileTeacherDock } from '../components/MobileTeacherDock';
 import { PermissionLetterPanel } from '../components/PermissionLetterPanel';
 import { PublishSharePanel } from '../components/PublishSharePanel';
-import { StageOverviewHeader, type WorkspaceTab } from '../components/StageOverviewHeader';
+import {
+  deriveNextAction,
+  StageOverviewHeader,
+  type WorkspaceTab,
+} from '../components/StageOverviewHeader';
 import { TeacherRosterPanel } from '../components/TeacherRosterPanel';
 import { TeacherTopBar } from '../components/TeacherTopBar';
 import { WhatsAppInvitePanel } from '../components/WhatsAppInvitePanel';
@@ -25,13 +31,23 @@ import {
 export function TeacherDashboardPage() {
   const client = useApiClient();
   const env = useAppEnv();
+  const [searchParams] = useSearchParams();
+  const initialTabParam = searchParams.get('tab');
+  const validInitialTab: WorkspaceTab =
+    initialTabParam === 'publish' ||
+    initialTabParam === 'roster' ||
+    initialTabParam === 'communications'
+      ? initialTabParam
+      : 'brochure';
+
+  const initialPickerParam = searchParams.get('pick');
 
   const [teacher, setTeacher] = useState<TeacherSession | null>(null);
   const [fests, setFests] = useState<FestSummary[]>([]);
   const [selectedFestId, setSelectedFestId] = useState<string>('');
   const [activeFest, setActiveFest] = useState<FestDetail | null>(null);
   const [extractionJob, setExtractionJob] = useState<ExtractionJob | null>(null);
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('brochure');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>(validInitialTab);
 
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -56,6 +72,7 @@ export function TeacherDashboardPage() {
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [commsMsg, setCommsMsg] = useState<string | null>(null);
   const [commsError, setCommsError] = useState<string | null>(null);
+  const [isPickerSheetOpen, setIsPickerSheetOpen] = useState(Boolean(initialPickerParam));
 
   const loadFestWorkspace = useCallback(
     async (festId: string) => {
@@ -351,6 +368,8 @@ export function TeacherDashboardPage() {
       ? activeFest.events
       : extractionJob?.draftEvents ?? [];
 
+  const nextAction = activeFest ? deriveNextAction(activeFest, roster) : null;
+
   return (
     <div className="app-shell">
       <TeacherTopBar teacher={teacher} useMocks={env.useMocks} />
@@ -368,6 +387,8 @@ export function TeacherDashboardPage() {
           <div className="stack">
             {activeFest && (
               <StageOverviewHeader
+                teacher={teacher}
+                useMocks={env.useMocks}
                 fests={fests}
                 selectedFestId={selectedFestId}
                 activeFest={activeFest}
@@ -422,8 +443,10 @@ export function TeacherDashboardPage() {
                     isBusy={isRosterBusy}
                     rosterMessage={rosterMsg}
                     rosterError={rosterError}
+                    initialPickerEventId={initialPickerParam}
                     onSaveDraft={handleSaveRosterDraft}
                     onFinalize={handleFinalizeRoster}
+                    onPickerOpenChange={setIsPickerSheetOpen}
                   />
                 )}
 
@@ -458,6 +481,19 @@ export function TeacherDashboardPage() {
           </div>
         )}
       </main>
+
+      {activeFest && nextAction && (
+        <MobileTeacherDock
+          activeTab={activeTab}
+          centerLabel={nextAction.shortDockLabel}
+          centerTargetTab={nextAction.targetTab}
+          hideCenterAction={isPickerSheetOpen}
+          onSelectTab={(tab) => {
+            setIsPickerSheetOpen(false);
+            setActiveTab(tab);
+          }}
+        />
+      )}
     </div>
   );
 }

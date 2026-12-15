@@ -105,6 +105,7 @@ export function StudentPickerSheet({
         aria-modal="true"
         aria-labelledby="picker-sheet-title"
       >
+        <div className="sheet-drag-handle" aria-hidden="true" />
         <div className="sheet-header">
           <div style={{ minWidth: 0 }}>
             <h3 id="picker-sheet-title" className="card-title">
@@ -115,8 +116,8 @@ export function StudentPickerSheet({
               applied
             </div>
           </div>
-          <button type="button" className="btn btn-sm" onClick={onClose}>
-            Done
+          <button type="button" className="btn btn-sm" onClick={onClose} aria-label="Close">
+            Close
           </button>
         </div>
 

@@ -28,8 +28,8 @@ describe('Milestone 1: App Shell and Brochure Review', () => {
   it('renders teacher workspace with demo mode indicator and unclear field flags', async () => {
     renderApp();
 
-    expect(await screen.findByText(/Demo Mode/i)).toBeInTheDocument();
-    expect(screen.getByText(/Prof\. Meera Nair \(Demo\)/i)).toBeInTheDocument();
+    expect((await screen.findAllByText(/Demo Mode/i)).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Prof\. Meera Nair \(Demo\)/i).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /Review brochure/i })).toBeInTheDocument();
 
     expect(await screen.findByDisplayValue('CodeSprint Debugging')).toBeInTheDocument();
@@ -96,6 +96,6 @@ describe('Milestone 1: App Shell and Brochure Review', () => {
     expect(
       await screen.findByText(/Confirmed event list saved/i),
     ).toBeInTheDocument();
-    expect(screen.getByText(/5 \/ 5 Confirmed/i)).toBeInTheDocument();
+    expect(screen.getByText(/5 of 5 confirmed/i)).toBeInTheDocument();
   });
 });

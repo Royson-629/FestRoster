@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { EventIcon } from '../components/EventIcon';
+import { MobileTeacherDock } from '../components/MobileTeacherDock';
 import { TeacherTopBar } from '../components/TeacherTopBar';
 import { useApiClient, useAppEnv } from '../context/ApiClientContext';
 import {
@@ -14,6 +15,7 @@ import { formatEventTimeRange, formatIsoDateTime } from '../utils/datetime';
 
 export function FinalRosterPage() {
   const { festId = '' } = useParams<{ festId: string }>();
+  const navigate = useNavigate();
   const client = useApiClient();
   const env = useAppEnv();
 
@@ -203,6 +205,16 @@ export function FinalRosterPage() {
           </div>
         )}
       </main>
+
+      <MobileTeacherDock
+        activeTab="roster"
+        centerLabel="Print"
+        centerTargetTab="communications"
+        hideCenterAction
+        onSelectTab={(tab) => {
+          navigate(`/?tab=${tab}`);
+        }}
+      />
     </div>
   );
 }

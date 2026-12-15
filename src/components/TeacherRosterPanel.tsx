@@ -20,8 +20,10 @@ interface TeacherRosterPanelProps {
   isBusy: boolean;
   rosterMessage: string | null;
   rosterError: string | null;
+  initialPickerEventId?: string | null;
   onSaveDraft: (assignments: RosterAssignment[]) => Promise<void>;
   onFinalize: () => Promise<void>;
+  onPickerOpenChange?: (isOpen: boolean) => void;
 }
 
 export function TeacherRosterPanel({
@@ -32,8 +34,10 @@ export function TeacherRosterPanel({
   isBusy,
   rosterMessage,
   rosterError,
+  initialPickerEventId = null,
   onSaveDraft,
   onFinalize,
+  onPickerOpenChange,
 }: TeacherRosterPanelProps) {
   const [draftAssignments, setDraftAssignments] = useState<RosterAssignment[]>(roster.assignments);
   const [syncedRoster, setSyncedRoster] = useState<RosterState>(roster);
@@ -44,7 +48,7 @@ export function TeacherRosterPanel({
   }
 
   const [isEditingLocked, setIsEditingLocked] = useState(roster.status === 'FINALIZED');
-  const [openPickerEventId, setOpenPickerEventId] = useState<string | null>(null);
+  const [openPickerEventId, setOpenPickerEventId] = useState<string | null>(initialPickerEventId);
   const [localError, setLocalError] = useState<string | null>(null);
 
   const confirmedEvents = useMemo(
@@ -118,18 +122,25 @@ export function TeacherRosterPanel({
     }
   };
 
+  const setPickerEvent = (eventId: string | null) => {
+    setOpenPickerEventId(eventId);
+    onPickerOpenChange?.(eventId !== null);
+  };
+
   const activePickerEvent = confirmedEvents.find((ev) => ev.id === openPickerEventId) ?? null;
 
   return (
     <div className="stack">
-      <section className="card">
-        <div className="card-header">
+      <section className="card" style={{ padding: '0.95rem 1.05rem' }}>
+        <div className="row" style={{ justifyContent: 'space-between', marginBottom: '0.55rem' }}>
           <div>
             <h2 className="card-title">Select participants</h2>
-            <p className="card-subtitle">
-              Pick students per event from those who applied; both experienced and new applicants are
-              listed fairly.
-            </p>
+            <div className="field-hint">
+              <strong>{applications.length}</strong> applied •{' '}
+              <strong>{draftAssignments.length}</strong> selected
+              {hasUnsavedChanges ? ' • Unsaved' : ''}
+              {useMocks ? ' • Demo session' : ''}
+            </div>
           </div>
           <div className="row">
             <span
@@ -145,15 +156,8 @@ export function TeacherRosterPanel({
           </div>
         </div>
 
-        {useMocks && (
-          <p className="field-hint" style={{ margin: '0 0 0.75rem' }}>
-            Demo session: in production, Spring Boot enforces teacher ownership before exposing
-            applications.
-          </p>
-        )}
-
         {roster.status === 'FINALIZED' && (
-          <div className="alert alert-success">
+          <div className="alert alert-success" style={{ marginBottom: '0.65rem' }}>
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <span>✓ Roster finalized on {formatIsoDateTime(roster.finalizedAt)}.</span>
               {isLocked && (
@@ -193,30 +197,23 @@ export function TeacherRosterPanel({
           </div>
         )}
 
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <div className="field-hint">
-            <strong>{applications.length}</strong> applications •{' '}
-            <strong>{draftAssignments.length}</strong> selected
-            {hasUnsavedChanges ? ' • Unsaved changes' : ''}
-          </div>
-          <div className="row">
-            <button
-              type="button"
-              className="btn"
-              disabled={isBusy || isLocked}
-              onClick={() => void handleSaveAndMaybeFinalize(false)}
-            >
-              {isBusy ? 'Saving...' : 'Save draft'}
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={isBusy || draftAssignments.length === 0 || (isLocked && !hasUnsavedChanges)}
-              onClick={() => void handleSaveAndMaybeFinalize(true)}
-            >
-              {isBusy ? 'Finalizing...' : 'Finalize roster'}
-            </button>
-          </div>
+        <div className="row" style={{ justifyContent: 'flex-end' }}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            disabled={isBusy || isLocked}
+            onClick={() => void handleSaveAndMaybeFinalize(false)}
+          >
+            {isBusy ? 'Saving...' : 'Save draft'}
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm btn-primary"
+            disabled={isBusy || draftAssignments.length === 0 || (isLocked && !hasUnsavedChanges)}
+            onClick={() => void handleSaveAndMaybeFinalize(true)}
+          >
+            {isBusy ? 'Finalizing...' : 'Finalize roster'}
+          </button>
         </div>
       </section>
 
@@ -355,7 +352,7 @@ export function TeacherRosterPanel({
                   type="button"
                   className="btn roster-card-action"
                   disabled={isLocked}
-                  onClick={() => setOpenPickerEventId(ev.id)}
+                  onClick={() => setPickerEvent(ev.id)}
                 >
                   Select students ({applicantsForEvent.length} applied)
                 </button>
@@ -379,7 +376,7 @@ export function TeacherRosterPanel({
           isLocked={isLocked}
           onSelectStudent={handleAddStudent}
           onRemoveStudent={handleRemoveStudent}
-          onClose={() => setOpenPickerEventId(null)}
+          onClose={() => setPickerEvent(null)}
         />
       )}
     </div>

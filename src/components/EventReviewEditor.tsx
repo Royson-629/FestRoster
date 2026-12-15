@@ -122,23 +122,23 @@ export function EventReviewEditor({
   const confirmedCount = draftEvents.filter((e) => e.confirmed).length;
 
   return (
-    <section className="card" aria-labelledby="event-review-heading">
-      <div className="card-header">
+    <section className="stack" aria-labelledby="event-review-heading">
+      <div className="row" style={{ justifyContent: 'space-between', padding: '0.15rem 0.1rem' }}>
         <div>
           <h2 id="event-review-heading" className="card-title">
             Review &amp; confirm events
           </h2>
           <p className="card-subtitle">
-            Check extracted timings, limits, and rules; confirmed events power both forms.
+            Confirm extracted timings, limits, and rules for both forms.
           </p>
         </div>
         <div className="row">
           <span className="badge badge-info">
-            {confirmedCount} / {draftEvents.length} Confirmed
+            {confirmedCount} of {draftEvents.length} confirmed
           </span>
           {totalUnclearCount > 0 && (
             <span className="badge badge-warning">
-              ! {totalUnclearCount} Unclear Field{totalUnclearCount === 1 ? '' : 's'}
+              ! {totalUnclearCount} unclear
             </span>
           )}
         </div>
@@ -179,8 +179,7 @@ export function EventReviewEditor({
                 className="card"
                 style={{
                   borderColor:
-                    ev.unclearFields.length > 0 ? 'var(--warning-border)' : 'var(--border-light)',
-                  background: 'var(--bg-subtle)',
+                    ev.unclearFields.length > 0 ? 'var(--warning-border)' : 'rgba(255, 255, 255, 0.9)',
                 }}
               >
                 <div className="card-header" style={{ marginBottom: '0.75rem' }}>
@@ -495,7 +494,7 @@ export function EventReviewEditor({
               </button>
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-primary mobile-full-btn"
                 disabled={isSaving}
                 onClick={() => void handleSave(true)}
               >

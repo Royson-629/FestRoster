@@ -8,7 +8,7 @@ interface TeacherTopBarProps {
 
 export function TeacherTopBar({ teacher, useMocks }: TeacherTopBarProps) {
   return (
-    <header className="topbar no-print">
+    <header className="topbar glass-surface no-print">
       <div className="topbar-inner">
         <Link to="/" className="brand">
           <span className="brand-mark" aria-hidden="true">

@@ -135,4 +135,26 @@ describe('Milestone 3: Private Teacher Dashboard and Final Roster', () => {
     expect(screen.getByText('24BCA0104')).toBeInTheDocument();
     expect(screen.getByText('25BCA0219')).toBeInTheDocument();
   });
+
+  it('switches teacher stages via MobileTeacherDock and hides center dock action when picker sheet is open', async () => {
+    const user = userEvent.setup();
+    renderAt('/');
+
+    const mobileNav = await screen.findByRole('navigation', { name: /Teacher mobile navigation/i });
+    expect(within(mobileNav).getByRole('button', { name: /Review/i })).toBeInTheDocument();
+
+    await user.click(within(mobileNav).getByRole('button', { name: /Roster/i }));
+    const codeSprintSection = await screen.findByRole('region', {
+      name: /Roster for CodeSprint Debugging/i,
+    });
+
+    await user.click(
+      within(codeSprintSection).getByRole('button', { name: /Select students/i }),
+    );
+    await screen.findByRole('dialog');
+    expect(within(mobileNav).queryByRole('button', { name: /Review/i })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Close/i }));
+    expect(within(mobileNav).getByRole('button', { name: /Review/i })).toBeInTheDocument();
+  });
 });
