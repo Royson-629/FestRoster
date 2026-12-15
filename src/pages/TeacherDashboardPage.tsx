@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { BrochureUploadPanel } from '../components/BrochureUploadPanel';
 import { EventReviewEditor } from '../components/EventReviewEditor';
+import { PublishSharePanel } from '../components/PublishSharePanel';
 import { TeacherTopBar } from '../components/TeacherTopBar';
 import { useApiClient, useAppEnv } from '../context/ApiClientContext';
 import {
@@ -33,6 +34,10 @@ export function TeacherDashboardPage() {
   const [isSavingEvents, setIsSavingEvents] = useState(false);
   const [eventsSaveMsg, setEventsSaveMsg] = useState<string | null>(null);
   const [eventsSaveError, setEventsSaveError] = useState<string | null>(null);
+
+  const [isPublishing, setIsPublishing] = useState(false);
+  const [publishMsg, setPublishMsg] = useState<string | null>(null);
+  const [publishError, setPublishError] = useState<string | null>(null);
 
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newFestName, setNewFestName] = useState('');
@@ -193,6 +198,46 @@ export function TeacherDashboardPage() {
       );
     } finally {
       setIsSavingEvents(false);
+    }
+  };
+
+  const handlePublish = async (deadlineIso: string) => {
+    if (!activeFest) return;
+    try {
+      setIsPublishing(true);
+      setPublishMsg(null);
+      setPublishError(null);
+      const res = await client.publishFest(activeFest.id, {
+        applicationDeadline: deadlineIso,
+      });
+      await loadFestWorkspace(activeFest.id);
+      setFests(await client.listFests());
+      setPublishMsg(`Student interest form published with code ${res.publicCode}.`);
+    } catch (err) {
+      setPublishError(
+        err instanceof ApiClientError ? err.message : 'Unable to publish student interest form.',
+      );
+    } finally {
+      setIsPublishing(false);
+    }
+  };
+
+  const handleCloseSubmissions = async () => {
+    if (!activeFest) return;
+    try {
+      setIsPublishing(true);
+      setPublishMsg(null);
+      setPublishError(null);
+      const updated = await client.closeFest(activeFest.id);
+      setActiveFest(updated);
+      setFests(await client.listFests());
+      setPublishMsg('Submissions have been closed for this fest.');
+    } catch (err) {
+      setPublishError(
+        err instanceof ApiClientError ? err.message : 'Unable to close submissions.',
+      );
+    } finally {
+      setIsPublishing(false);
     }
   };
 
@@ -394,7 +439,18 @@ export function TeacherDashboardPage() {
                   </div>
                 )}
 
-                {activeTab !== 'brochure' && (
+                {activeTab === 'publish' && (
+                  <PublishSharePanel
+                    fest={activeFest}
+                    isBusy={isPublishing}
+                    actionError={publishError}
+                    actionMessage={publishMsg}
+                    onPublish={handlePublish}
+                    onCloseSubmissions={handleCloseSubmissions}
+                  />
+                )}
+
+                {activeTab !== 'brochure' && activeTab !== 'publish' && (
                   <div className="card">
                     <p className="card-subtitle">
                       This section will be activated in the upcoming milestone.
