@@ -83,9 +83,10 @@ describe('Milestone 1: App Shell and Brochure Review', () => {
 
     await user.click(screen.getByRole('button', { name: /\+ Add Another Event/i }));
 
-    const nameInputs = screen.getAllByLabelText(/Event Name/i);
-    const newestNameInput = nameInputs[nameInputs.length - 1];
-    await user.type(newestNameInput, 'Cloud Sprint');
+    const nameInputs = screen.getAllByLabelText(/Event Name/i) as HTMLInputElement[];
+    const newestNameInput = nameInputs.find((el) => el.value === '');
+    expect(newestNameInput).toBeDefined();
+    await user.type(newestNameInput!, 'Cloud Sprint');
 
     await user.click(screen.getByRole('button', { name: /Confirm & Save All Events/i }));
 

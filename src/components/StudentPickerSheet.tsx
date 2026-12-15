@@ -5,7 +5,8 @@ import type {
   RosterAssignment,
   TeacherApplication,
 } from '../types/api';
-import { checkTimeOverlap } from '../utils/datetime';
+import { checkTimeOverlap, formatEventTimeRange } from '../utils/datetime';
+import { EventArtwork } from './EventArtwork';
 
 type ExperienceFilter = 'ALL' | ExperienceLevel;
 
@@ -20,6 +21,14 @@ interface StudentPickerSheetProps {
   onClose: () => void;
 }
 
+function getInitials(fullName: string): string {
+  const clean = fullName.replace(/\s*\(Demo\)\s*/i, '').trim();
+  const parts = clean.split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'ST';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export function StudentPickerSheet({
   event,
   allEvents,
@@ -32,10 +41,14 @@ export function StudentPickerSheet({
 }: StudentPickerSheetProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [expFilter, setExpFilter] = useState<ExperienceFilter>('ALL');
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    searchRef.current?.focus();
+    // Autofocus only on desktop/tablet where the soft keyboard will not hide the event header & chips
+    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+      searchRef.current?.focus();
+    }
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -47,9 +60,11 @@ export function StudentPickerSheet({
   const selectedIds = new Set(
     draftAssignments.filter((a) => a.eventId === event.id).map((a) => a.applicationId),
   );
+  const selectedApplicants = applicants.filter((a) => selectedIds.has(a.id));
   const selectedCount = selectedIds.size;
   const limit = event.participantLimit;
   const atCapacity = limit !== null && selectedCount >= limit;
+  const remaining = limit !== null ? limit - selectedCount : null;
 
   const query = searchQuery.trim().toLowerCase();
   const filteredApplicants = applicants.filter((app) => {
@@ -91,6 +106,10 @@ export function StudentPickerSheet({
     return null;
   };
 
+  const toggleExpanded = (appId: string) => {
+    setExpandedIds((prev) => ({ ...prev, [appId]: !prev[appId] }));
+  };
+
   return (
     <div
       className="sheet-backdrop"
@@ -106,20 +125,76 @@ export function StudentPickerSheet({
         aria-labelledby="picker-sheet-title"
       >
         <div className="sheet-drag-handle" aria-hidden="true" />
+
+        {/* Event Detail Header carrying EventArtwork from feed */}
         <div className="sheet-header">
-          <div style={{ minWidth: 0 }}>
-            <h3 id="picker-sheet-title" className="card-title">
-              Select students: {event.name}
-            </h3>
-            <div className="field-hint">
-              {selectedCount} of {limit !== null ? limit : '?'} selected • {applicants.length}{' '}
-              applied
+          <div className="row" style={{ alignItems: 'flex-start', flex: 1, flexWrap: 'nowrap', gap: '12px' }}>
+            <EventArtwork eventName={event.name} size="lg" />
+            <div style={{ minWidth: 0 }}>
+              <h3 id="picker-sheet-title" className="card-title">
+                {event.name}
+              </h3>
+              <div className="field-hint" style={{ marginTop: '2px' }}>
+                {formatEventTimeRange(event.startTime, event.endTime)} • {event.venue || 'TBA'}
+              </div>
+              <div className="row" style={{ marginTop: '6px', gap: '6px' }}>
+                <span className={`badge ${remaining === 1 ? 'badge-warning' : 'badge-sage'}`}>
+                  {selectedCount} of {limit !== null ? limit : '?'} selected
+                  {remaining === 1 ? ' • 1 seat left' : ''}
+                </span>
+                <span className="badge badge-neutral">
+                  {event.format === 'TEAM' ? 'Team' : 'Individual'}
+                </span>
+              </div>
             </div>
           </div>
+
           <button type="button" className="btn btn-sm" onClick={onClose} aria-label="Close">
             Close
           </button>
         </div>
+
+        {(event.rules || event.eligibility) && (
+          <div style={{ padding: '8px 16px', borderBottom: '1px solid var(--border-color)', background: 'var(--bg-surface)' }}>
+            <details className="details-box">
+              <summary className="details-summary">Full rules &amp; eligibility</summary>
+              <div className="details-body">
+                {event.eligibility && (
+                  <div>
+                    <strong>Eligibility:</strong> {event.eligibility}
+                  </div>
+                )}
+                {event.rules && (
+                  <div style={{ marginTop: '4px' }}>
+                    <strong>Rules:</strong> {event.rules}
+                  </div>
+                )}
+              </div>
+            </details>
+          </div>
+        )}
+
+        {/* Selected Students as Compact Chips */}
+        {selectedApplicants.length > 0 && (
+          <div className="chip-row" aria-label="Selected students">
+            {selectedApplicants.map((student) => (
+              <button
+                key={student.id}
+                type="button"
+                className="student-chip"
+                disabled={isLocked}
+                title={`Remove ${student.fullName}`}
+                onClick={() => onRemoveStudent(event.id, student.id)}
+              >
+                <span className="initials-avatar is-selected" style={{ width: '24px', height: '24px', fontSize: '0.68rem', borderRadius: '7px' }}>
+                  {getInitials(student.fullName)}
+                </span>
+                <span>{student.fullName.replace(/\s*\(Demo\)\s*/i, '')}</span>
+                {!isLocked && <span aria-hidden="true">×</span>}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="sheet-search-bar">
           <div className="field" style={{ marginBottom: 0 }}>
@@ -155,14 +230,14 @@ export function StudentPickerSheet({
 
         <div className="sheet-body" data-testid={`applicant-dropdown-${event.id}`}>
           {atCapacity && (
-            <div className="alert alert-info" style={{ marginBottom: '0.25rem' }}>
-              Capacity reached ({selectedCount} of {limit} selected). Remove a student to pick
-              someone else.
+            <div className="alert alert-info" style={{ marginBottom: '4px' }}>
+              Capacity reached ({selectedCount} of {limit} selected). Remove a chip or student to
+              pick someone else.
             </div>
           )}
 
           {filteredApplicants.length === 0 ? (
-            <div className="preview-box">
+            <div className="card">
               <p className="field-hint" style={{ margin: 0 }}>
                 No applicants match this search or filter for {event.name}.
               </p>
@@ -172,38 +247,65 @@ export function StudentPickerSheet({
               const interest = app.eventInterests.find((i) => i.eventId === event.id)!;
               const alreadySelected = selectedIds.has(app.id);
               const conflictText = getPotentialConflict(app.id);
-              const expSummary =
+              const isExpanded = Boolean(expandedIds[app.id]);
+              const expDetail =
                 interest.experienceLevel === 'EXPERIENCED'
-                  ? interest.pastCompetitionsAndOutcomes || 'Experienced (no details entered)'
-                  : interest.motivation || 'New / Beginner (no note entered)';
+                  ? interest.pastCompetitionsAndOutcomes || 'No competition outcomes entered.'
+                  : interest.motivation || 'No motivation note entered.';
 
               return (
                 <div
                   key={app.id}
                   className={`applicant-option ${alreadySelected ? 'is-selected' : ''}`}
                 >
-                  <div className="applicant-option-body">
-                    <div className="row" style={{ gap: '6px' }}>
-                      <strong style={alreadySelected ? { color: 'var(--pine)' } : undefined}>
-                        {alreadySelected ? `✓ ${app.fullName}` : app.fullName}
-                      </strong>
-                      <span className="field-hint">
+                  <div className="row" style={{ alignItems: 'flex-start', flex: '1 1 210px', flexWrap: 'nowrap', gap: '10px' }}>
+                    <span className={`initials-avatar ${alreadySelected ? 'is-selected' : ''}`} aria-hidden="true">
+                      {alreadySelected ? '✓' : getInitials(app.fullName)}
+                    </span>
+
+                    <div className="applicant-option-body">
+                      <div className="row" style={{ gap: '6px' }}>
+                        <strong style={alreadySelected ? { color: 'var(--pine)' } : undefined}>
+                          {app.fullName}
+                        </strong>
+                        <span className="badge badge-neutral">
+                          {interest.experienceLevel === 'EXPERIENCED' ? 'Experienced' : 'New'}
+                        </span>
+                      </div>
+
+                      <div className="field-hint" style={{ marginTop: '2px' }}>
                         {app.classAndSection} • {app.registerNumber}
-                      </span>
-                    </div>
+                      </div>
 
-                    <div className="row" style={{ marginTop: '4px', gap: '6px' }}>
-                      <span className="badge badge-neutral">
-                        Self-reported:{' '}
-                        {interest.experienceLevel === 'EXPERIENCED' ? 'Experienced' : 'New'}
-                      </span>
                       {conflictText && (
-                        <span className="badge badge-warning">{conflictText}</span>
+                        <div style={{ marginTop: '4px' }}>
+                          <span className="badge badge-warning">{conflictText}</span>
+                        </div>
                       )}
-                    </div>
 
-                    <div className="field-hint" style={{ marginTop: '4px' }}>
-                      {expSummary}
+                      <button
+                        type="button"
+                        className="expand-note-btn"
+                        aria-expanded={isExpanded}
+                        onClick={() => toggleExpanded(app.id)}
+                      >
+                        {isExpanded
+                          ? 'Hide details ▴'
+                          : interest.experienceLevel === 'EXPERIENCED'
+                            ? 'Tap for wins & outcomes ▾'
+                            : 'Tap for motivation ▾'}
+                      </button>
+
+                      {isExpanded && (
+                        <div className="field-hint" style={{ marginTop: '2px', color: 'var(--text-primary)' }}>
+                          <strong>
+                            {interest.experienceLevel === 'EXPERIENCED'
+                              ? 'Self-reported outcomes: '
+                              : 'Self-reported motivation: '}
+                          </strong>
+                          {expDetail}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -233,8 +335,8 @@ export function StudentPickerSheet({
         </div>
 
         <div className="sheet-footer">
-          <span className="field-hint">
-            {selectedCount} of {limit !== null ? limit : '?'} selected for {event.name}
+          <span className="seat-count-text">
+            {selectedCount} of {limit !== null ? limit : '?'} selected
           </span>
           <button type="button" className="btn btn-primary" onClick={onClose}>
             Done selecting

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { EventIcon } from '../components/EventIcon';
+import { EventArtwork } from '../components/EventArtwork';
 import { MobileTeacherDock } from '../components/MobileTeacherDock';
 import { TeacherTopBar } from '../components/TeacherTopBar';
 import { useApiClient, useAppEnv } from '../context/ApiClientContext';
@@ -63,13 +63,18 @@ export function FinalRosterPage() {
       <TeacherTopBar teacher={teacher} useMocks={env.useMocks} />
 
       <main className="main-container">
-        <div className="row no-print" style={{ justifyContent: 'space-between', marginBottom: '1rem' }}>
-          <Link to="/" className="btn">
+        <div className="row no-print" style={{ justifyContent: 'space-between', marginBottom: '12px' }}>
+          <Link to="/" className="btn btn-sm">
             ← Back to workspace
           </Link>
-          <button type="button" className="btn btn-primary" onClick={() => window.print()}>
-            Print roster
-          </button>
+          <div className="row">
+            <Link to="/?tab=communications" className="btn btn-sm">
+              Letter &amp; WhatsApp
+            </Link>
+            <button type="button" className="btn btn-sm btn-primary" onClick={() => window.print()}>
+              Print roster
+            </button>
+          </div>
         </div>
 
         {isLoading ? (
@@ -110,7 +115,7 @@ export function FinalRosterPage() {
                   <section key={ev.id} className="card">
                     <div className="card-header" style={{ marginBottom: '0.65rem' }}>
                       <div className="row" style={{ alignItems: 'flex-start', flex: '1 1 220px', flexWrap: 'nowrap' }}>
-                        <EventIcon eventName={ev.name} />
+                        <EventArtwork eventName={ev.name} size="md" />
                         <div style={{ minWidth: 0 }}>
                           <h2 className="card-title">{ev.name}</h2>
                           <div className="field-hint">

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
-import { EventIcon } from '../components/EventIcon';
+import { EventArtwork } from '../components/EventArtwork';
+import { FestCover } from '../components/FestCover';
 import { useApiClient } from '../context/ApiClientContext';
 import {
   ApiClientError,
@@ -231,38 +232,29 @@ export function PublicApplyPage() {
   return (
     <main className="public-shell">
       <div className="public-container stack">
-        <header className="public-header-card">
-          <div className="row" style={{ justifyContent: 'space-between' }}>
-            <span className="badge badge-neutral">FestRoster Interest Form</span>
-            <span
-              className={
-                fest.applicationStatus === 'OPEN' ? 'badge badge-sage' : 'badge badge-danger'
-              }
-            >
-              {fest.applicationStatus === 'OPEN'
-                ? 'Open'
-                : fest.applicationStatus === 'DEADLINE_PASSED'
-                  ? 'Deadline Passed'
-                  : 'Closed'}
-            </span>
-          </div>
+        <FestCover
+          festName={fest.festName}
+          hostCollege={fest.hostCollege}
+          venue={fest.venue}
+          startDate={fest.startDate}
+          endDate={fest.endDate}
+          statusLabel={
+            fest.applicationStatus === 'OPEN'
+              ? 'Open for interest'
+              : fest.applicationStatus === 'DEADLINE_PASSED'
+                ? 'Deadline passed'
+                : 'Closed'
+          }
+          isUrgentStatus={fest.applicationStatus !== 'OPEN'}
+          deadlineText={
+            fest.applicationDeadline ? formatIsoDateTime(fest.applicationDeadline) : null
+          }
+        />
 
-          <h1 className="card-title" style={{ marginTop: '0.65rem', fontSize: '1.35rem' }}>
-            {fest.festName}
-          </h1>
-          <p className="card-subtitle" style={{ marginTop: '0.2rem' }}>
-            {fest.hostCollege} • {fest.venue}
-          </p>
-          <p className="field-hint" style={{ margin: '0.35rem 0 0' }}>
-            Fest: {fest.startDate} to {fest.endDate} • Apply before{' '}
-            <strong>{formatIsoDateTime(fest.applicationDeadline)}</strong>
-          </p>
-
-          <div className="alert alert-info" style={{ marginTop: '0.85rem', marginBottom: 0 }}>
-            <strong>Note:</strong> Submitting interest is not a selection — your coordinator
-            selects the final team after reviewing all applications.
-          </div>
-        </header>
+        <div className="alert alert-info" style={{ marginBottom: 0 }}>
+          <strong>Note:</strong> Submitting interest is not a selection — your coordinator selects
+          the final team after reviewing all applications.
+        </div>
 
         {receipt ? (
           <section className="card" aria-live="polite">
@@ -355,7 +347,7 @@ export function PublicApplyPage() {
                             checked={sel.selected}
                             onChange={() => toggleEvent(ev.id)}
                           />
-                          <EventIcon eventName={ev.name} />
+                          <EventArtwork eventName={ev.name} size="sm" />
                           <strong style={{ fontSize: '1rem', overflowWrap: 'anywhere' }}>
                             {ev.name}
                           </strong>

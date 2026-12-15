@@ -7,6 +7,7 @@ import type {
   TeacherSession,
 } from '../types/api';
 import { formatIsoDateTime } from '../utils/datetime';
+import { FestCover } from './FestCover';
 
 export type WorkspaceTab = 'brochure' | 'publish' | 'roster' | 'communications';
 
@@ -107,7 +108,6 @@ export function StageOverviewHeader({
   const [newEndDate, setNewEndDate] = useState('2026-12-29');
 
   const nextAction = deriveNextAction(activeFest, roster);
-  const confirmedCount = activeFest.events.filter((e) => e.confirmed).length;
   const unclearCount = activeFest.events.reduce((sum, e) => sum + e.unclearFields.length, 0);
   const clashCount = roster?.clashWarnings.length ?? 0;
 
@@ -151,84 +151,44 @@ export function StageOverviewHeader({
   };
 
   return (
-    <section className="teacher-hero no-print" aria-label="Active fest overview">
-      <div className="hero-top-row">
-        <span className="hero-eyebrow">
-          <span>FestRoster</span>
-          <span className="badge badge-neutral">
-            {useMocks ? 'Demo Mode' : 'Live API'}
-          </span>
-        </span>
-
-        {teacher && (
-          <span className="hero-avatar-pill" title={teacher.email}>
-            <span className="hero-avatar-dot" aria-hidden="true">
-              {initials}
-            </span>
-            <span>{teacher.name}</span>
-          </span>
-        )}
-      </div>
-
-      <div>
-        <h1 className="hero-fest-title">{activeFest.name}</h1>
-        <p className="hero-status-line">
-          {activeFest.status}
-          {activeFest.applicationDeadline
-            ? ` • Due ${formatIsoDateTime(activeFest.applicationDeadline)}`
-            : ''}
-          {` • ${confirmedCount} of ${activeFest.events.length} events • ${activeFest.applicationCount} apps`}
-        </p>
-      </div>
-
-      {/* Current Stage + One Solid Pine Next Action */}
-      <div className="next-action-strip">
-        <div className="next-action-copy">
-          <div className="next-action-stage">{nextAction.stageLabel}</div>
-          <p className="next-action-title">{nextAction.title}</p>
+    <section className="stack no-print" aria-label="Active fest overview">
+      {/* Compact Header: Wordmark + Current Fest Context */}
+      <div className="compact-header">
+        <div className="compact-header-left">
+          <span className="wordmark mobile-only-meta">FestRoster</span>
+          <select
+            id="fest-selector"
+            aria-label="Working on fest"
+            className="fest-picker-compact"
+            value={selectedFestId}
+            onChange={(e) => onSelectFest(e.target.value)}
+          >
+            {fests.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.name} ({f.status})
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => setShowCreateForm((prev) => !prev)}
+          >
+            {showCreateForm ? 'Cancel' : '+ New fest'}
+          </button>
         </div>
 
-        <button
-          type="button"
-          className={activeTab !== nextAction.targetTab ? 'btn btn-primary' : 'btn'}
-          onClick={() => onSelectTab(nextAction.targetTab)}
-        >
-          {nextAction.ctaLabel}
-        </button>
-      </div>
-
-      <div className="fest-switcher-row">
-        <select
-          id="fest-selector"
-          aria-label="Working on fest"
-          className="fest-switcher-select"
-          value={selectedFestId}
-          onChange={(e) => onSelectFest(e.target.value)}
-        >
-          {fests.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.name} ({f.status})
-            </option>
-          ))}
-        </select>
-
-        <button
-          type="button"
-          className="btn btn-sm"
-          onClick={() => setShowCreateForm((prev) => !prev)}
-        >
-          {showCreateForm ? 'Cancel' : '+ New fest'}
-        </button>
-
-        {isDeadlineApproaching && (
-          <span className="badge badge-warning">Deadline soon</span>
-        )}
-        {unclearCount > 0 && (
-          <span className="badge badge-warning">{unclearCount} unclear</span>
-        )}
-        {clashCount > 0 && (
-          <span className="badge badge-danger">{clashCount} schedule clash</span>
-        )}
+        <div className="header-actions mobile-only-meta">
+          <span className="badge badge-neutral">{useMocks ? 'Demo Mode' : 'Live API'}</span>
+          {teacher && (
+            <span className="avatar-chip" title={teacher.email}>
+              <span className="avatar-dot" aria-hidden="true">
+                {initials}
+              </span>
+              <span>{teacher.name}</span>
+            </span>
+          )}
+        </div>
       </div>
 
       {showCreateForm && (
@@ -307,6 +267,47 @@ export function StageOverviewHeader({
         </form>
       )}
 
+      {/* Standout Fest Cover */}
+      <FestCover
+        festName={activeFest.name}
+        hostCollege={activeFest.hostCollege}
+        venue={activeFest.venue}
+        startDate={activeFest.startDate}
+        endDate={activeFest.endDate}
+        statusLabel={activeFest.status}
+        isUrgentStatus={isDeadlineApproaching}
+        deadlineText={
+          activeFest.applicationDeadline
+            ? formatIsoDateTime(activeFest.applicationDeadline)
+            : null
+        }
+      />
+
+      {/* Next Action Directly Below Cover */}
+      <div className="next-action-bar">
+        <div className="next-action-copy">
+          <div className="next-action-stage">{nextAction.stageLabel}</div>
+          <p className="next-action-text">{nextAction.title}</p>
+        </div>
+
+        <div className="row">
+          {unclearCount > 0 && (
+            <span className="badge badge-warning">{unclearCount} unclear</span>
+          )}
+          {clashCount > 0 && (
+            <span className="badge badge-danger">{clashCount} clash</span>
+          )}
+          <button
+            type="button"
+            className={activeTab !== nextAction.targetTab ? 'btn btn-primary' : 'btn'}
+            onClick={() => onSelectTab(nextAction.targetTab)}
+          >
+            {nextAction.ctaLabel}
+          </button>
+        </div>
+      </div>
+
+      {/* Stage Switcher Pills */}
       <nav className="pill-row" aria-label="Fest workflow stages">
         {pills.map((pill) => (
           <button

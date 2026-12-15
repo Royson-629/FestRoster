@@ -73,6 +73,7 @@ export function TeacherDashboardPage() {
   const [commsMsg, setCommsMsg] = useState<string | null>(null);
   const [commsError, setCommsError] = useState<string | null>(null);
   const [isPickerSheetOpen, setIsPickerSheetOpen] = useState(Boolean(initialPickerParam));
+  const [mobileBrochurePane, setMobileBrochurePane] = useState<'review' | 'preview'>('review');
 
   const loadFestWorkspace = useCallback(
     async (festId: string) => {
@@ -404,22 +405,51 @@ export function TeacherDashboardPage() {
               <>
 
                 {activeTab === 'brochure' && (
-                  <div className="split-workspace">
-                    <BrochureUploadPanel
-                      useMocks={env.useMocks}
-                      extractionJob={extractionJob}
-                      isUploading={isUploading}
-                      uploadError={uploadError}
-                      onUploadFile={handleUploadFile}
-                      onLoadSampleBrochure={handleLoadSampleBrochure}
-                    />
-                    <EventReviewEditor
-                      events={displayedEvents}
-                      isSaving={isSavingEvents}
-                      saveMessage={eventsSaveMsg}
-                      saveError={eventsSaveError}
-                      onSaveEvents={handleSaveEvents}
-                    />
+                  <div className="stack">
+                    <div className="mobile-preview-switch" role="tablist" aria-label="Brochure mobile view">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={mobileBrochurePane === 'review'}
+                        className={`nav-pill ${mobileBrochurePane === 'review' ? 'active' : ''}`}
+                        style={{ justifyContent: 'center' }}
+                        onClick={() => setMobileBrochurePane('review')}
+                      >
+                        Review ({displayedEvents.length})
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={mobileBrochurePane === 'preview'}
+                        className={`nav-pill ${mobileBrochurePane === 'preview' ? 'active' : ''}`}
+                        style={{ justifyContent: 'center' }}
+                        onClick={() => setMobileBrochurePane('preview')}
+                      >
+                        Brochure preview
+                      </button>
+                    </div>
+
+                    <div className="split-workspace">
+                      <div className={mobileBrochurePane !== 'preview' ? 'mobile-pane-hidden' : ''}>
+                        <BrochureUploadPanel
+                          useMocks={env.useMocks}
+                          extractionJob={extractionJob}
+                          isUploading={isUploading}
+                          uploadError={uploadError}
+                          onUploadFile={handleUploadFile}
+                          onLoadSampleBrochure={handleLoadSampleBrochure}
+                        />
+                      </div>
+                      <div className={mobileBrochurePane !== 'review' ? 'mobile-pane-hidden' : ''}>
+                        <EventReviewEditor
+                          events={displayedEvents}
+                          isSaving={isSavingEvents}
+                          saveMessage={eventsSaveMsg}
+                          saveError={eventsSaveError}
+                          onSaveEvents={handleSaveEvents}
+                        />
+                      </div>
+                    </div>
                   </div>
                 )}
 

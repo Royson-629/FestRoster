@@ -32,6 +32,16 @@
   --error-bg: #fbefef;
   --error-border: #e8c0c3;
 
+  /* Muted Thumbnail Category Palettes (used on thumbnails only) */
+  --cat-indigo-bg: #e4e9f2;
+  --cat-indigo-ink: #2b3c5a;
+  --cat-terracotta-bg: #f4e3dd;
+  --cat-terracotta-ink: #8a3f2d;
+  --cat-olive-bg: #e8ece0;
+  --cat-olive-ink: #495731;
+  --cat-pine-bg: #e4ede6;
+  --cat-pine-ink: #234c3d;
+
   /* 8 px spacing scale */
   --space-1: 8px;
   --space-2: 16px;

@@ -35,13 +35,15 @@ describe('Milestone 3: Private Teacher Dashboard and Final Roster', () => {
 
     const dialog = await screen.findByRole('dialog');
 
-    // Beginner Sneha Iyer is listed and not auto-rejected; button shows Limit reached (2 of 2)
+    // Beginner Sneha Iyer is listed and not auto-rejected; tap to view motivation
     expect(within(dialog).getByText(/Sneha Iyer/i)).toBeInTheDocument();
+    const motivationButtons = within(dialog).getAllByRole('button', { name: /Tap for motivation/i });
+    await user.click(motivationButtons[1]);
     expect(
       within(dialog).getByText(/Practiced 100\+ debugging problems/i),
     ).toBeInTheDocument();
     expect(
-      within(dialog).getByRole('button', { name: /Limit reached/i }),
+      within(dialog).getAllByRole('button', { name: /Limit reached/i })[0],
     ).toBeDisabled();
 
     // Search by register number or class inside the picker sheet

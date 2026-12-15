@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { EventFormat, FestEvent, UnclearFieldKey } from '../types/api';
 import {
   formatEventTimeRange,
   isoToLocalInputValue,
   localInputValueToIsoWithOffset,
 } from '../utils/datetime';
-import { EventIcon } from './EventIcon';
+import { EventArtwork } from './EventArtwork';
 
 interface EventReviewEditorProps {
   events: FestEvent[];
@@ -121,6 +121,20 @@ export function EventReviewEditor({
   const totalUnclearCount = draftEvents.reduce((sum, ev) => sum + ev.unclearFields.length, 0);
   const confirmedCount = draftEvents.filter((e) => e.confirmed).length;
 
+  // Put "Needs review" / unclear events first while preserving relative order
+  const orderedEvents = useMemo(() => {
+    const needsReview: FestEvent[] = [];
+    const ready: FestEvent[] = [];
+    for (const ev of draftEvents) {
+      if (!ev.confirmed || ev.unclearFields.length > 0) {
+        needsReview.push(ev);
+      } else {
+        ready.push(ev);
+      }
+    }
+    return [...needsReview, ...ready];
+  }, [draftEvents]);
+
   return (
     <section className="stack" aria-labelledby="event-review-heading">
       <div className="row" style={{ justifyContent: 'space-between', padding: '0.15rem 0.1rem' }}>
@@ -171,7 +185,7 @@ export function EventReviewEditor({
         </div>
       ) : (
         <div className="stack">
-          {draftEvents.map((ev, index) => {
+          {orderedEvents.map((ev, index) => {
             const isUnclear = (field: UnclearFieldKey) => ev.unclearFields.includes(field);
             return (
               <article
@@ -184,7 +198,7 @@ export function EventReviewEditor({
               >
                 <div className="card-header" style={{ marginBottom: '12px' }}>
                   <div className="row" style={{ alignItems: 'flex-start', flex: '1 1 220px', flexWrap: 'nowrap' }}>
-                    <EventIcon eventName={ev.name || 'Event'} />
+                    <EventArtwork eventName={ev.name || 'Event'} size="md" />
                     <div style={{ minWidth: 0 }}>
                       <div className="row">
                         <strong>
