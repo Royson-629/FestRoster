@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { BrochureUploadPanel } from '../components/BrochureUploadPanel';
 import { EventReviewEditor } from '../components/EventReviewEditor';
 import { PublishSharePanel } from '../components/PublishSharePanel';
+import { TeacherRosterPanel } from '../components/TeacherRosterPanel';
 import { TeacherTopBar } from '../components/TeacherTopBar';
 import { useApiClient, useAppEnv } from '../context/ApiClientContext';
 import {
@@ -10,6 +11,9 @@ import {
   type FestDetail,
   type FestEvent,
   type FestSummary,
+  type RosterAssignment,
+  type RosterState,
+  type TeacherApplication,
   type TeacherSession,
 } from '../types/api';
 
@@ -39,6 +43,12 @@ export function TeacherDashboardPage() {
   const [publishMsg, setPublishMsg] = useState<string | null>(null);
   const [publishError, setPublishError] = useState<string | null>(null);
 
+  const [applications, setApplications] = useState<TeacherApplication[]>([]);
+  const [roster, setRoster] = useState<RosterState | null>(null);
+  const [isRosterBusy, setIsRosterBusy] = useState(false);
+  const [rosterMsg, setRosterMsg] = useState<string | null>(null);
+  const [rosterError, setRosterError] = useState<string | null>(null);
+
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newFestName, setNewFestName] = useState('');
   const [newHostCollege, setNewHostCollege] = useState('');
@@ -48,8 +58,14 @@ export function TeacherDashboardPage() {
 
   const loadFestWorkspace = useCallback(
     async (festId: string) => {
-      const detail = await client.getFest(festId);
+      const [detail, appList, rosterData] = await Promise.all([
+        client.getFest(festId),
+        client.listApplications(festId),
+        client.getRoster(festId),
+      ]);
       setActiveFest(detail);
+      setApplications(appList);
+      setRoster(rosterData);
 
       if (detail.latestExtractionJobId) {
         try {
@@ -120,8 +136,7 @@ export function TeacherDashboardPage() {
       const updatedList = await client.listFests();
       setFests(updatedList);
       setSelectedFestId(created.id);
-      setActiveFest(created);
-      setExtractionJob(null);
+      await loadFestWorkspace(created.id);
       setShowCreateForm(false);
       setNewFestName('');
       setNewHostCollege('');
@@ -238,6 +253,41 @@ export function TeacherDashboardPage() {
       );
     } finally {
       setIsPublishing(false);
+    }
+  };
+
+  const handleSaveRosterDraft = async (assignments: RosterAssignment[]) => {
+    if (!activeFest) return;
+    try {
+      setIsRosterBusy(true);
+      setRosterMsg(null);
+      setRosterError(null);
+      const updated = await client.saveRoster(activeFest.id, { assignments });
+      setRoster(updated);
+      setActiveFest(await client.getFest(activeFest.id));
+      setRosterMsg('Draft roster saved.');
+    } catch (err) {
+      setRosterError(err instanceof ApiClientError ? err.message : 'Unable to save roster.');
+    } finally {
+      setIsRosterBusy(false);
+    }
+  };
+
+  const handleFinalizeRoster = async () => {
+    if (!activeFest) return;
+    try {
+      setIsRosterBusy(true);
+      setRosterMsg(null);
+      setRosterError(null);
+      const finalized = await client.finalizeRoster(activeFest.id);
+      setRoster(finalized);
+      setActiveFest(await client.getFest(activeFest.id));
+      setFests(await client.listFests());
+      setRosterMsg('Roster finalized and locked. You can now generate the permission letter.');
+    } catch (err) {
+      setRosterError(err instanceof ApiClientError ? err.message : 'Unable to finalize roster.');
+    } finally {
+      setIsRosterBusy(false);
     }
   };
 
@@ -450,7 +500,21 @@ export function TeacherDashboardPage() {
                   />
                 )}
 
-                {activeTab !== 'brochure' && activeTab !== 'publish' && (
+                {activeTab === 'roster' && roster && (
+                  <TeacherRosterPanel
+                    fest={activeFest}
+                    applications={applications}
+                    roster={roster}
+                    useMocks={env.useMocks}
+                    isBusy={isRosterBusy}
+                    rosterMessage={rosterMsg}
+                    rosterError={rosterError}
+                    onSaveDraft={handleSaveRosterDraft}
+                    onFinalize={handleFinalizeRoster}
+                  />
+                )}
+
+                {activeTab === 'communications' && (
                   <div className="card">
                     <p className="card-subtitle">
                       This section will be activated in the upcoming milestone.
