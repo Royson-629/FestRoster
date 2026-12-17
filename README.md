@@ -1,4 +1,4 @@
-# FestRoster Frontend
+# FestRoster Frontend- React
 
 FestRoster helps a visiting college team turn an external fest brochure into a student interest form, a teacher-selected roster, a printable permission letter, and opted-in WhatsApp invite drafts.
 
